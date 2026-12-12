@@ -1,0 +1,52 @@
+# ============================================================
+#  Jahan Music — .gitignore
+#  Android / Gradle / Kotlin / Android Studio
+# ============================================================
+
+# ── Gradle ───────────────────────────────────────────────────
+.gradle/
+build/
+bin/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ── Android Studio / IntelliJ ────────────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+
+# ── Local, machine-specific configuration ────────────────────
+# Contains your local SDK path — never share it.
+local.properties
+
+# ── Signing material — never commit ──────────────────────────
+*.jks
+*.keystore
+*.p12
+*.pem
+signing.properties
+
+# ── Build artefacts ──────────────────────────────────────────
+# Released builds are distributed via GitHub Releases, not git.
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# ── Logs and crash dumps ─────────────────────────────────────
+*.log
+hs_err_pid*
+replay_pid*
+*.hprof
+
+# ── Kotlin / Gradle caches ───────────────────────────────────
+.kotlin/
+.DS_Store
+Thumbs.db
+desktop.ini

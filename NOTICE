@@ -1,0 +1,81 @@
+Jahan Music
+Copyright (c) 2026 M.JAHANARA
+
+This product includes software developed for the Jahan Music project
+(https://github.com/M-JAHANARA/Jahan-Music).
+
+================================================================
+1. LICENCE OF THIS PRODUCT
+================================================================
+
+Jahan Music is released under the MIT License. The full text is in
+the LICENSE.txt file shipped with this repository.
+
+In short: you may use, copy, modify, merge, publish, distribute,
+sublicense and sell copies, provided that the copyright notice and
+the permission notice in LICENSE.txt and NOTICE are retained.
+
+If this code contributes to your own work, the request is simply
+that you mention:
+
+    Jahan Music — https://github.com/M-JAHANARA/Jahan-Music
+    Copyright (c) 2026 M.JAHANARA
+
+================================================================
+2. THIRD-PARTY COMPONENTS
+================================================================
+
+Jahan Music links to the open-source libraries listed below. Each
+remains the property of its respective author and is redistributed
+under its own licence. Full details, versions and upstream links are
+in the ATTRIBUTION.md file.
+
+  AndroidX / Jetpack Compose / Media3 ... Apache-2.0  (Google LLC)
+  Lottie for Compose ................... Apache-2.0  (Airbnb, Inc.)
+  Coil ................................ Apache-2.0  (Coil Contributors)
+  Miuix ................................ Apache-2.0  (YuKongA)
+  AndroidLiquidGlass / Backdrop ........ Apache-2.0  (Kyant0)
+  liquidglass .......................... Apache-2.0  (shayann07)
+  compose-audio-controls ............... MIT         (Atsushi Enomoto)
+  Gradle ............................... Apache-2.0  (Gradle, Inc.)
+
+================================================================
+3. DERIVED WORK — PLAYBACK EFFECT RENDERERS
+================================================================
+
+The seven playback effect renderers under
+app/src/main/java/com/jahanmusic/app/effects/
+
+    crystal_sonic, dynamic_scale, explosive_particles,
+    music_ray, psychedelic_waves, beat_melody, fantasy_planet
+
+were re-implemented in Kotlin / Jetpack Compose from the algorithms
+found in the decompiled sources of a third-party Android music
+player (package `media.audioplayer.musicplayer`, application class
+`com.ijoysoft.music.activity.base.MyApplication`).
+
+That original application is NOT redistributed here: no original
+bytecode, resources or artwork from it are included in this
+repository. What was carried over are the mathematical descriptions
+of the visual effects — curve smoothing, ring geometry, palette
+values and timing constants — re-expressed as original Kotlin.
+
+The licence of the original application could not be determined from
+the decompiled artefacts available to the maintainer. If you are the
+rights holder, or you know the licence that applies, please open an
+issue at https://github.com/M-JAHANARA/Jahan-Music/issues so this
+notice can be corrected.
+
+================================================================
+4. ASSETS
+================================================================
+
+Drawables, icons, backgrounds and the application launcher artwork
+in app/src/main/res/ are original to this project unless ATTRIBUTION.md
+says otherwise.
+
+================================================================
+
+MIT License text .................... LICENSE.txt
+Third-party library credits ......... ATTRIBUTION.md
+Known derived work ................. ATTRIBUTION.md, section 3

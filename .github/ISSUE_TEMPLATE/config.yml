@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🔒 Security vulnerability
+    url: https://github.com/M-JAHANARA/Jahan-Music/security/advisories/new
+    about: Please report security issues privately — never in a public issue.
+  - name: ❓ Question or discussion
+    url: https://github.com/M-JAHANARA/Jahan-Music/issues?q=is%3Aissue+label%3Aquestion
+    about: Ask a question about using or building Jahan Music.
+  - name: 📄 License and attribution questions
+    url: https://github.com/M-JAHANARA/Jahan-Music/blob/main/ATTRIBUTION.md
+    about: Third-party credits, derived work, or MIT licence questions.

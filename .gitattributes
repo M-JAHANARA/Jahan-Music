@@ -1,0 +1,41 @@
+# Git attributes for Jahan-Music
+# Normalise line endings so Windows, macOS and Linux contributors
+# produce identical diffs and pull requests stay readable.
+
+# Detect text files and store them as LF in the repository.
+* text=auto
+
+# ── Text files: always LF ───────────────────────────────────
+*.kt          text eol=lf
+*.kts         text eol=lf
+*.java        text eol=lf
+*.gradle      text eol=lf
+*.xml         text eol=lf
+*.json        text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+*.md          text eol=lf
+*.txt         text eol=lf
+*.pro         text eol=lf
+*.properties  text eol=lf
+*.sh          text eol=lf
+gradlew       text eol=lf
+
+# ── Windows wrapper must stay CRLF for cmd.exe ──────────────
+gradlew.bat   text eol=crlf
+
+# ── Binary assets: never touched ────────────────────────────
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.webp      binary
+*.gif       binary
+*.ico       binary
+*.jar       binary
+*.apk       binary
+*.aab       binary
+*.dex       binary
+*.keystore  binary
+*.jks       binary
+*.ttf       binary
+*.otf       binary
