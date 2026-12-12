@@ -49,6 +49,56 @@ object PlayerManager {
     private val _repeatMode = MutableStateFlow(RepeatMode.ORDER)
     val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
 
+    // ── Playback speed (tempo) — cycles 1.0 → 1.25 → 1.5 → 2.0 → 0.75 → 0.5 ──
+    private val speedCycle = listOf(1.0f, 1.25f, 1.5f, 2.0f, 0.75f, 0.5f)
+    private val _playbackSpeed = MutableStateFlow(1.0f)
+    val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
+
+    // ── Sleep timer — minutes; 0 = off. Counts down while playing. ───────────
+    private val _sleepTimerRemainingSec = MutableStateFlow(0)
+    val sleepTimerRemainingSec: StateFlow<Int> = _sleepTimerRemainingSec.asStateFlow()
+
+    /** Set / cycle the playback speed and apply it to the real player. */
+    fun cycleSpeed(): Float {
+        val current = _playbackSpeed.value
+        val idx = speedCycle.indexOfFirst { it == current }
+            .let { if (it >= 0) it else 0 }
+        val next = speedCycle[(idx + 1) % speedCycle.size]
+        setSpeed(next)
+        return next
+    }
+
+    fun setSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.25f, 3.0f)
+        _playbackSpeed.value = clamped
+        try { player?.setPlaybackSpeed(clamped) } catch (_: Exception) {}
+    }
+
+    /** Seek by a relative offset (±15 s buttons on the playback screen). */
+    fun seekBy(deltaMs: Long) {
+        val p = player ?: return
+        val target = (p.currentPosition + deltaMs).coerceIn(0L, p.duration.coerceAtLeast(0L))
+        seekTo(target)
+    }
+
+    /** Start a sleep timer for [minutes] (0 cancels it). */
+    fun startSleepTimer(minutes: Int) {
+        _sleepTimerRemainingSec.value = (minutes * 60).coerceAtLeast(0)
+    }
+
+    /** Called by the position ticker — pauses playback when the timer hits 0. */
+    fun tickSleepTimer() {
+        val remaining = _sleepTimerRemainingSec.value
+        if (remaining <= 0) return
+        if (remaining == 1) {
+            _sleepTimerRemainingSec.value = 0
+            try { player?.pause() } catch (_: Exception) {}
+            _isPlaying.value = false
+        } else {
+            _sleepTimerRemainingSec.value = remaining - 1
+        }
+    }
+
     /** Cycle to the next repeat mode and APPLY it to the real player. */
     fun cycleRepeatMode(): RepeatMode {
         val next = when (_repeatMode.value) {
@@ -100,13 +150,35 @@ object PlayerManager {
 
     fun audioSessionId(): Int = player?.audioSessionId ?: 0
 
-    fun setQueue(songs: List<DeviceSong>, startIndex: Int = 0) {
+    fun setQueue(
+        songs: List<DeviceSong>,
+        startIndex: Int = 0,
+        startPositionMs: Long = 0L
+    ) {
         val p = player ?: return
+        val start = startPositionMs.coerceAtLeast(0L)
         _queue.value = songs
-        p.setMediaItems(songs.map { MediaItem.fromUri(it.contentUri) }, startIndex, 0L)
+        p.setMediaItems(songs.map { MediaItem.fromUri(it.contentUri) }, startIndex, start)
         p.prepare()
         _currentSong.value = songs.getOrNull(startIndex)
         _durationMs.value = songs.getOrNull(startIndex)?.duration ?: 0L
+        _positionMs.value = start
+        _isPlaying.value = false
+    }
+
+    /** Drops the queue entirely (used when the current song is deleted). */
+    fun stopAndClear() {
+        _queue.value = emptyList()
+        _currentSong.value = null
+        _isPlaying.value = false
+        _positionMs.value = 0L
+        _durationMs.value = 0L
+        val p = player ?: return
+        try {
+            p.stop()
+            p.clearMediaItems()
+        } catch (_: Exception) {
+        }
     }
 
     fun playSong(context: Context, songs: List<DeviceSong>, index: Int) {

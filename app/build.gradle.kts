@@ -13,8 +13,8 @@ android {
         applicationId = "com.jahanmusic.app"
         minSdk = 31
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.1.0"
+        versionCode = 16
+        versionName = "1.2.7"
         vectorDrawables {
             useSupportLibrary = true
         }

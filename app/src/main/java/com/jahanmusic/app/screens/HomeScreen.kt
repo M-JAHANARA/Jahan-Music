@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jahanmusic.app.R
-import com.jahanmusic.app.components.GlassmorphismNavigation
+import com.jahanmusic.app.components.MiuixNavigationBar
 import com.jahanmusic.app.components.MusicControlBar
 import com.jahanmusic.app.ui.theme.*
 import com.jahanmusic.app.viewmodel.MusicViewModel
@@ -73,7 +73,7 @@ fun HomeScreen(
                         onPrevious = { vm.previous() },
                         onBarClick = onNavigateToPlayback,
                     )
-                    GlassmorphismNavigation(
+                    MiuixNavigationBar(
                         selectedIndex = selectedNavIndex,
                         onItemSelected = { index ->
                             selectedNavIndex = index

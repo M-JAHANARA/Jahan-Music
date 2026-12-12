@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.jahanmusic.app.components.MiuixSwipeableNav
 import com.jahanmusic.app.components.MusicControlBar
-import com.jahanmusic.app.components.SwipeableGlassNav
 import com.jahanmusic.app.ui.theme.AppBackground
 import com.jahanmusic.app.ui.theme.DarkBackground
 import com.jahanmusic.app.viewmodel.MusicViewModel
@@ -218,14 +218,13 @@ fun MainTabsScreen(
                         glass = glass
                     )
                 }
-                SwipeableGlassNav(
+                MiuixSwipeableNav(
                     selectedIndex = pagerState.currentPage,
                     pagerPage = pagerState.currentPage,
                     pagerOffsetFraction = try {
                         pagerState.currentPageOffsetFraction
                     } catch (_: Exception) { 0f },
-                    onTabSelected = { goTo(it) },
-                    backdrop = pageBackdrop
+                    onTabSelected = { goTo(it) }
                 )
             }
         }

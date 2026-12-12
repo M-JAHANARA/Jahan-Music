@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jahanmusic.app.components.GlassmorphismNavigation
+import com.jahanmusic.app.components.MiuixNavigationBar
 import com.jahanmusic.app.components.glassCard
 import com.jahanmusic.app.ui.theme.*
 
@@ -48,7 +48,7 @@ fun SettingsScreen(
             contentColor = TextPrimary,
             bottomBar = {
                 if (showFooter) {
-                GlassmorphismNavigation(
+                MiuixNavigationBar(
                     selectedIndex = selectedNavIndex,
                     onItemSelected = { index ->
                         selectedNavIndex = index
@@ -101,7 +101,7 @@ fun SettingsScreen(
                     SettingCard(Icons.Default.GridView, "تب پیش‌فرض", "انتخاب تب مورد نظر در شروع برنامه")
                     SettingCard(Icons.Default.Star, "امتیاز به برنامه", "با حمایت شما، بهتر میشویم")
                     SettingCard(Icons.Default.Sync, "به روزرسانی", "بررسی و نصب نسخه جدید")
-                    SettingCard(Icons.Default.Info, "نسخه فعلی", "v1.1.0")
+                    SettingCard(Icons.Default.Info, "نسخه فعلی", "v1.2.7")
                     Spacer(modifier = Modifier.height(12.dp))
                 }
             }

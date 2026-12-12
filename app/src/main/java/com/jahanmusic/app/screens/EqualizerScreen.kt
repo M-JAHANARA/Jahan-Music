@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jahanmusic.app.components.createKnobStrip
-import com.jahanmusic.app.components.GlassmorphismNavigation
+import com.jahanmusic.app.components.MiuixNavigationBar
 import com.jahanmusic.app.player.EqualizerController
 import com.jahanmusic.app.ui.theme.*
 import org.androidaudioplugin.composeaudiocontrols.ImageStripKnob
@@ -62,7 +62,7 @@ fun EqualizerScreen(
                 containerColor = Color.Transparent,
                 contentColor = TextPrimary,
                 bottomBar = {
-                    GlassmorphismNavigation(
+                    MiuixNavigationBar(
                         selectedIndex = selectedNavIndex,
                         onItemSelected = { index ->
                             selectedNavIndex = index

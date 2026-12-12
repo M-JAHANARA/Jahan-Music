@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.jahanmusic.app.components.GlassmorphismNavigation
+import com.jahanmusic.app.components.MiuixNavigationBar
 import com.jahanmusic.app.components.MusicControlBar
 import com.jahanmusic.app.components.glassCard
 import com.jahanmusic.app.data.DeviceSong
@@ -82,7 +82,7 @@ fun AllSongsScreen(
                         onPrevious = { vm.previous() },
                         onBarClick = onNavigateToPlayback,
                     )
-                    GlassmorphismNavigation(
+                    MiuixNavigationBar(
                         selectedIndex = selectedNavIndex,
                         onItemSelected = { index ->
                             selectedNavIndex = index
