@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jahan Music — موسیقی تو، لحظه تو | M.JAHANARA</title>
+<meta name="description" content="Jahan Music — یک پخش‌کننده موسیقی اندروید با رابط کاربری مدرن، افکت‌های پخش زنده و طراحی Miuix / HyperOS. ساختهٔ M.JAHANARA.">
+<meta name="author" content="M.JAHANARA">
+<meta name="theme-color" content="#09090B">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Jahan Music — YOUR MUSIC. YOUR MOMENT.">
+<meta property="og:description" content="بیشتر از یک پخش‌کننده موسیقی؛ یک تجربهٔ متفاوت از شنیدن. ساختهٔ M.JAHANARA">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/M-JAHANARA/Jahan-Music">
+<meta property="og:image" content="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/logo_app.png">
+
+<link rel="icon" href="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/logo_app.png">
+
+<!-- Bootstrap 5.3 RTL -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<!-- Vazirmatn Font -->
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#09090B;
+  --bg-soft:#0F0F14;
+  --surface:rgba(255,255,255,.045);
+  --surface-2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.09);
+  --violet:#8B5CF6;
+  --violet-deep:#54258A;
+  --violet-soft:#B78AFF;
+  --text:#EDEDF2;
+  --muted:#9A9AA8;
+  --green:#3DDC84;
+  --radius:20px;
+  --shadow:0 24px 60px -20px rgba(0,0,0,.7);
+}
+*{scroll-behavior:smooth}
+body{
+  font-family:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--violet);color:#fff}
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#0B0B10}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--violet-deep),var(--violet));border-radius:10px}
+
+/* ── Background ambience ── */
+.ambient{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.20), transparent 60%),
+    radial-gradient(700px 500px at 5% 30%, rgba(84,37,138,.18), transparent 60%),
+    radial-gradient(800px 600px at 50% 110%, rgba(139,92,246,.12), transparent 60%);
+}
+.grid-lines{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 80%);
+}
+
+/* ── Navbar ── */
+.navbar{
+  background:rgba(9,9,11,.55);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid transparent;
+  transition:.35s ease;
+  z-index:1030;
+}
+.navbar.scrolled{
+  background:rgba(9,9,11,.88);
+  border-bottom-color:var(--border);
+  box-shadow:0 10px 40px -20px rgba(0,0,0,.9);
+}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;object-fit:cover;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12), 0 8px 24px -8px rgba(139,92,246,.7);
+}
+.brand-text{font-weight:800;letter-spacing:.5px}
+.brand-text span{color:var(--violet-soft)}
+.nav-link{
+  color:rgba(237,237,242,.72)!important;font-size:.93rem;font-weight:500;
+  padding:.5rem .85rem!important;border-radius:10px;transition:.25s;
+}
+.nav-link:hover,.nav-link.active{color:#fff!important;background:rgba(139,92,246,.14)}
+.navbar-toggler{border-color:rgba(255,255,255,.15)}
+.navbar-toggler:focus{box-shadow:0 0 0 .2rem rgba(139,92,246,.35)}
+
+/* ── Buttons ── */
+.btn-grad{
+  background:linear-gradient(135deg,#7C3AED,#8B5CF6 45%,#A78BFA);
+  color:#fff;border:none;font-weight:700;
+  box-shadow:0 14px 34px -14px rgba(139,92,246,.9);
+  transition:.3s cubic-bezier(.2,.8,.2,1);
+}
+.btn-grad:hover{transform:translateY(-3px);color:#fff;box-shadow:0 22px 44px -14px rgba(139,92,246,1)}
+.btn-ghost{
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  font-weight:600;backdrop-filter:blur(10px);transition:.3s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateY(-3px)}
+
+/* ── Hero ── */
+.hero{padding:9.5rem 0 5rem;position:relative}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.35);
+  color:var(--violet-soft);border-radius:999px;
+  padding:.4rem 1rem;font-size:.83rem;font-weight:600;
+}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 0 rgba(61,220,132,.7);animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  70%{box-shadow:0 0 0 12px rgba(61,220,132,0)}
+  100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}
+}
+.hero h1{
+  font-size:clamp(2.4rem,6vw,4.4rem);font-weight:900;line-height:1.18;
+  letter-spacing:-1px;margin:1.4rem 0 1rem;
+}
+.grad-text{
+  background:linear-gradient(120deg,#fff 10%,#C4B5FD 45%,#8B5CF6 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{color:var(--muted);font-size:clamp(1rem,2vw,1.18rem);max-width:620px;line-height:2}
+.typing-line{
+  font-family:'Vazirmatn',monospace;color:var(--violet-soft);
+  font-weight:600;font-size:.98rem;min-height:1.6em;
+}
+.typing-line .cursor{display:inline-block;width:2px;height:1.05em;background:var(--violet-soft);
+  vertical-align:-.15em;margin-inline-start:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Hero phone mock */
+.phone-wrap{position:relative;perspective:1400px}
+.phone{
+  width:min(300px,80vw);margin-inline:auto;border-radius:42px;
+  border:1px solid rgba(255,255,255,.14);
+  background:#000;padding:10px;position:relative;
+  box-shadow:0 50px 90px -30px rgba(0,0,0,.9),0 0 90px -30px rgba(139,92,246,.55);
+  transform:rotateY(-12deg) rotateX(4deg);
+  transition:transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.phone:hover{transform:rotateY(0) rotateX(0)}
+.phone img{width:100%;border-radius:34px;display:block}
+.phone::before{
+  content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);
+  width:78px;height:20px;background:#000;border-radius:14px;z-index:2;
+}
+.float-chip{
+  position:absolute;background:rgba(20,20,28,.85);border:1px solid var(--border);
+  backdrop-filter:blur(14px);border-radius:16px;padding:.6rem .95rem;
+  font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:.5rem;
+  box-shadow:var(--shadow);animation:floaty 5s ease-in-out infinite;
+}
+.float-chip i{color:var(--violet-soft)}
+.chip-1{top:14%;inset-inline-start:-6%}
+.chip-2{bottom:18%;inset-inline-end:-4%;animation-delay:1.4s}
+.chip-3{bottom:44%;inset-inline-start:-12%;animation-delay:2.6s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+/* ── Section base ── */
+section{padding:5.5rem 0;position:relative}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:.45rem;color:var(--violet-soft);
+  font-size:.82rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:.9rem;
+}
+.sec-title{font-size:clamp(1.7rem,3.6vw,2.7rem);font-weight:900;letter-spacing:-.5px}
+.sec-desc{color:var(--muted);max-width:680px;line-height:2;margin-top:.9rem}
+
+/* ── Cards ── */
+.card-glass{
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.7rem;height:100%;position:relative;overflow:hidden;
+  backdrop-filter:blur(12px);transition:.4s cubic-bezier(.2,.8,.2,1);
+}
+.card-glass::after{
+  content:"";position:absolute;inset:0;border-radius:var(--radius);
+  background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),rgba(139,92,246,.18),transparent 70%);
+  opacity:0;transition:.4s;pointer-events:none;
+}
+.card-glass:hover{transform:translateY(-8px);border-color:rgba(139,92,246,.45);box-shadow:0 30px 60px -30px rgba(139,92,246,.55)}
+.card-glass:hover::after{opacity:1}
+.icon-\boxed{
+  width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+  font-size:1.5rem;color:#fff;margin-bottom:1.1rem;
+  background:linear-gradient(135deg,#7C3AED,#8B5CF6);
+  box-shadow:0 14px 30px -12px rgba(139,92,246,.9);
+}
+.card-glass h5{font-weight:800;font-size:1.08rem;margin-bottom:.55rem}
+.card-glass p{color:var(--muted);font-size:.92rem;line-height:1.95;margin:0}
+
+/* ── Stats ── */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.6rem 1rem;text-align:center;transition:.35s;
+}
+.stat-card:hover{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.4);transform:translateY(-6px)}
+.stat-num{font-size:2.2rem;font-weight:900;color:#fff;line-height:1.2}
+.stat-num span{color:var(--violet-soft)}
+.stat-label{color:var(--muted);font-size:.87rem;margin-top:.35rem}
+
+/* ── Effects ── */
+.fx-card{
+  border-radius:var(--radius);border:1px solid var(--border);
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  overflow:hidden;height:100%;transition:.4s;
+}
+.fx-card:hover{transform:translateY(-8px);border-color:rgba(139,92,246,.5);box-shadow:0 30px 60px -30px rgba(139,92,246,.6)}
+.fx-visual{
+  height:132px;display:grid;place-items:center;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 120%,rgba(139,92,246,.35),#0C0C12 70%);
+}
+.fx-orb{
+  width:74px;height:74px;border-radius:50%;position:relative;
+  background:conic-gradient(from 0deg,#8B5CF6,#C4B5FD,#54258A,#8B5CF6);
+  animation:spin 6s linear infinite;
+  box-shadow:0 0 40px rgba(139,92,246,.7);
+}
+.fx-orb::after{
+  content:"";position:absolute;inset:9px;border-radius:50%;background:#0C0C12;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fx-bars{display:flex;gap:4px;align-items:flex-end;height:60px}
+.fx-bars i{
+  display:block;width:6px;border-radius:4px;
+  background:linear-gradient(180deg,#C4B5FD,#8B5CF6);
+  animation:eq 1.1s ease-in-out infinite;
+}
+@keyframes eq{0%,100%{height:14px}50%{height:56px}}
+.fx-body{padding:1.25rem 1.35rem 1.5rem}
+.fx-body h5{font-weight:800;font-size:1rem;margin-bottom:.4rem}
+.fx-body p{color:var(--muted);font-size:.86rem;line-height:1.9;margin:0}
+.fx-tag{
+  font-size:.7rem;font-weight:700;color:var(--violet-soft);
+  background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3);
+  padding:.15rem .6rem;border-radius:999px;margin-inline-start:.5rem;
+}
+
+/* ── Screenshots ── */
+.shot{
+  border-radius:22px;overflow:hidden;border:1px solid var(--border);
+  transition:.4s;background:#000;
+}
+.shot img{width:100%;display:block;transition:.6s}
+.shot:hover{transform:translateY(-8px);border-color:rgba(139,92,246,.55);box-shadow:0 34px 70px -34px rgba(139,92,246,.7)}
+.shot:hover img{transform:scale(1.06)}
+.shot-cap{
+  position:absolute;inset-inline:0;bottom:0;padding:1.6rem 1rem .9rem;
+  background:linear-gradient(transparent,rgba(0,0,0,.92));
+  font-size:.87rem;font-weight:700;
+}
+.shot-holder{position:relative}
+
+/* ── Tech stack ── */
+.tech-pill{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:.55rem 1.1rem;font-size:.88rem;font-weight:600;
+  transition:.3s;margin:.35rem;
+}
+.tech-pill:hover{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.5);transform:translateY(-4px)}
+.tech-pill i{color:var(--violet-soft);font-size:1.05rem}
+
+/* ── Timeline (changelog) ── */
+.timeline{position:relative;padding-inline-start:0}
+.tl-item{position:relative;padding-inline-start:2.4rem;padding-bottom:2.2rem}
+.tl-item::before{
+  content:"";position:absolute;inset-inline-start:7px;top:6px;bottom:-6px;
+  width:2px;background:linear-gradient(var(--violet),rgba(139,92,246,.08));
+}
+.tl-item:last-child::before{display:none}
+.tl-dot{
+  position:absolute;inset-inline-start:0;top:4px;width:16px;height:16px;
+  border-radius:50%;background:var(--bg);border:3px solid var(--violet);
+  box-shadow:0 0 18px rgba(139,92,246,.9);
+}
+.tl-ver{
+  display:inline-block;font-weight:900;font-size:1.02rem;color:#fff;
+  background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(139,92,246,.1));
+  border:1px solid rgba(139,92,246,.45);border-radius:10px;padding:.25rem .8rem;
+}
+.tl-date{color:var(--muted);font-size:.83rem;margin-inline-start:.6rem}
+.tl-body{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:1.15rem 1.3rem;margin-top:.9rem;
+}
+.tl-body ul{margin:.4rem 0 0;padding-inline-start:1.1rem;color:var(--muted);font-size:.9rem;line-height:2}
+.tl-body li::marker{color:var(--violet)}
+.tl-body strong{color:var(--text)}
+.tl-label{font-size:.78rem;font-weight:800;letter-spacing:1px;margin-top:.7rem}
+.l-add{color:var(--green)}.l-fix{color:#F59E0B}.l-chg{color:var(--violet-soft)}
+
+/* ── Roadmap ── */
+.road-item{
+  display:flex;align-items:center;gap:.85rem;background:var(--surface);
+  border:1px solid var(--border);border-radius:14px;padding:.95rem 1.15rem;
+  transition:.3s;font-size:.93rem;
+}
+.road-item:hover{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.08);transform:translateX(-6px)}
+.road-item i{color:var(--violet-soft);font-size:1.1rem}
+
+/* ── Docs ── */
+.doc-link{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:1.1rem 1.3rem;transition:.3s;color:var(--text);
+  text-decoration:none;height:100%;
+}
+.doc-link:hover{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.5);color:#fff;transform:translateY(-5px)}
+.doc-link strong{display:block;font-size:.97rem}
+.doc-link small{color:var(--muted);font-size:.8rem}
+.doc-link i{color:var(--violet-soft);font-size:1.25rem}
+
+/* ── Code block ── */
+.code-\boxed{
+  background:#0A0A0F;border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;direction:ltr;text-align:left;
+}
+.code-head{
+  display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;
+  background:rgba(255,255,255,.04);border-bottom:1px solid var(--border);
+}
+.code-head span{width:11px;height:11px;border-radius:50%}
+.code-head .fn{margin-inline-start:auto;color:var(--muted);font-size:.76rem;font-family:monospace}
+.code-box pre{
+  margin:0;padding:1.1rem 1.2rem;color:#C4B5FD;font-size:.84rem;
+  font-family:ui-monospace,'Cascadia Code',Consolas,monospace;overflow-x:auto;
+}
+.code-box .cm{color:#5B5B6B}
+.code-box .st{color:#86EFAC}
+
+/* ── Developer ── */
+.dev-card{
+  background:linear-gradient(150deg,rgba(139,92,246,.16),rgba(255,255,255,.03));
+  border:1px solid rgba(139,92,246,.35);border-radius:28px;
+  padding:2.6rem 2rem;text-align:center;position:relative;overflow:hidden;
+}
+.dev-card::before{
+  content:"";position:absolute;top:-60%;inset-inline-start:-20%;
+  width:60%;height:200%;background:radial-gradient(circle,rgba(139,92,246,.25),transparent 65%);
+}
+.dev-avatar{
+  width:120px;height:120px;border-radius:50%;object-fit:cover;position:relative;
+  border:4px solid rgba(255,255,255,.15);
+  box-shadow:0 0 0 6px rgba(139,92,246,.35),0 26px 60px -22px rgba(139,92,246,.9);
+}
+
+/* ── CTA banner ── */
+.cta-banner{
+  background:linear-gradient(135deg,#1A1030,#2A1650 55%,#160E28);
+  border:1px solid rgba(139,92,246,.4);border-radius:32px;
+  padding:3.4rem 2rem;text-align:center;position:relative;overflow:hidden;
+}
+.cta-banner::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(600px 240px at 50% 0%,rgba(139,92,246,.35),transparent 70%);
+}
+.cta-banner > *{position:relative;z-index:1}
+
+/* ── Footer ── */
+footer{
+  border-top:1px solid var(--border);background:#07070A;
+  padding:3.5rem 0 2rem;margin-top:2rem;
+}
+.foot-link{color:var(--muted);text-decoration:none;font-size:.9rem;transition:.25s;display:block;padding:.3rem 0}
+.foot-link:hover{color:var(--violet-soft);padding-inline-start:5px}
+.foot-title{font-weight:800;font-size:.95rem;margin-bottom:.9rem;color:#fff}
+.social-btn{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  text-decoration:none;transition:.3s;font-size:1.1rem;
+}
+.social-btn:hover{background:var(--violet);color:#fff;transform:translateY(-5px)}
+.copy{border-top:1px solid var(--border);margin-top:2.4rem;padding-top:1.5rem;
+  color:var(--muted);font-size:.84rem}
+
+/* ── Reveal animation ── */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.visible{opacity:1;transform:none}
+
+/* ── Back to top ── */
+#toTop{
+  position:fixed;inset-inline-end:22px;bottom:22px;width:46px;height:46px;
+  border-radius:14px;border:1px solid var(--border);
+  background:rgba(20,20,28,.9);color:var(--violet-soft);font-size:1.15rem;
+  display:grid;place-items:center;cursor:pointer;z-index:1040;
+  opacity:0;visibility:hidden;transform:translateY(16px);transition:.35s;
+  backdrop-filter:blur(10px);
+}
+#toTop.show{opacity:1;visibility:visible;transform:none}
+#toTop:hover{background:var(--violet);color:#fff}
+
+@media (max-width:767.98px){
+  .hero{padding-top:7.5rem}
+  .float-chip{display:none}
+  .phone{transform:none}
+  section{padding:4rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+      <img class="brand-mark" src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/logo_app.png" alt="Jahan Music">
+      <span class="brand-text">JAHAN <span>MUSIC</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+            aria-controls="navMenu" aria-expanded="false" aria-label="منو">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-lg-1">
+        <li class="nav-item"><a class="nav-link active" href="#home">خانه</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">امکانات</a></li>
+        <li class="nav-item"><a class="nav-link" href="#effects">افکت‌ها</a></li>
+        <li class="nav-item"><a class="nav-link" href="#screenshots">تصاویر</a></li>
+        <li class="nav-item"><a class="nav-link" href="#stack">تکنولوژی</a></li>
+        <li class="nav-item"><a class="nav-link" href="#changelog">تاریخچه</a></li>
+        <li class="nav-item"><a class="nav-link" href="#docs">مستندات</a></li>
+        <li class="nav-item"><a class="nav-link" href="#dev">سازنده</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="https://github.com/M-JAHANARA/Jahan-Music" target="_blank" rel="noopener"
+           class="btn btn-ghost btn-sm px-3 rounded-pill">
+          <i class="bi bi-github me-1"></i>GitHub
+        </a>
+        <a href="https://github.com/M-JAHANARA/Jahan-Music/raw/main/JahanMusic_release%201.2.7.apk"
+           target="_blank" rel="noopener" class="btn btn-grad btn-sm px-3 rounded-pill">
+          <i class="bi bi-download me-1"></i>دانلود APK
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="hero-badge reveal">
+          <span class="pulse-dot"></span>
+          نسخهٔ ۱.۲.۷ منتشر شد — The Animation Release
+        </span>
+
+        <h1 class="reveal">
+          موسیقیِ تو،<br>
+          <span class="grad-text">لحظهِٔ تو.</span>
+        </h1>
+
+        <p class="hero-sub reveal">
+          <strong style="color:#fff">Jahan Music</strong> فقط یک پخش‌کنندهٔ موسیقی نیست؛
+          یک تجربهٔ کامل از شنیدن است؛ رابط کاربری تمیز و منظم،
+          طراحی شده با زبان بصری <b style="color:#C4B5FD">Miuix / HyperOS</b>،
+          سطوح شیشه‌ای (Glass-morphism) و هفت افکت پخش زندهٔ سینمایی.
+        </p>
+
+        <p class="typing-line reveal">
+          <i class="bi bi-music-note-beamed me-1"></i>
+          <span id="typed"></span><span class="cursor"></span>
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mt-4 reveal">
+          <a href="https://github.com/M-JAHANARA/Jahan-Music/raw/main/JahanMusic_release%201.2.7.apk"
+             target="_blank" rel="noopener" class="btn btn-grad btn-lg px-4 rounded-pill">
+            <i class="bi bi-arrow-down-circle me-2"></i>دانلود نسخهٔ ۱.۲.۷
+          </a>
+          <a href="https://github.com/M-JAHANARA/Jahan-Music" target="_blank" rel="noopener"
+             class="btn btn-ghost btn-lg px-4 rounded-pill">
+            <i class="bi bi-star me-2"></i>مشاهده در GitHub
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-4 mt-4 reveal" style="color:var(--muted);font-size:.86rem">
+          <span><i class="bi bi-check2-circle me-1" style="color:var(--green)"></i>لایسنس MIT</span>
+          <span><i class="bi bi-check2-circle me-1" style="color:var(--green)"></i>اندروید ۱۲ به بالا</span>
+          <span><i class="bi bi-check2-circle me-1" style="color:var(--green)"></i>ساخت خودکار با GitHub Actions</span>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="phone-wrap reveal">
+          <div class="phone">
+            <img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/playback_screen.jpg"
+                 alt="صفحهٔ پخش Jahan Music">
+          </div>
+          <div class="float-chip chip-1"><i class="bi bi-vinyl"></i>چرخش بی‌وقفهٔ دیسک</div>
+          <div class="float-chip chip-2"><i class="bi bi-equalizer"></i>اکولایزر حرفه‌ای</div>
+          <div class="float-chip chip-3"><i class="bi bi-stars"></i>۷ افکت پخش زنده</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ STATS ══════════ -->
+<section class="py-0">
+  <div class="container">
+    <div class="row g-3 reveal">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-num"><span data-count="7">0</span></div>
+          <div class="stat-label">افکت پخش زنده</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-num"><span data-count="4">0</span></div>
+          <div class="stat-label">نسخهٔ منتشرشده</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-num"><span data-count="100">0</span><span>٪</span></div>
+          <div class="stat-label">متن‌باز و رایگان</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-num"><span data-count="12">0</span>+</div>
+          <div class="stat-label">کتابخانهٔ متن‌باز</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="sec-tag reveal"><i class="bi bi-vinyl"></i>دربارهٔ پروژه</span>
+        <h2 class="sec-title reveal">بیشتر از یک پخش‌کنندهٔ موسیقی</h2>
+        <p class="sec-desc reveal">
+          Jahan Music یک پروژهٔ اندرویدی با تمرکز بر تجربهٔ ساده، راحت و لذت‌بخش از شنیدن موسیقی است.
+          هدف، ساخت یک اپلیکیشن تمیز و منظم است که پخش و مدیریت موسیقی را آسان‌تر کند.
+        </p>
+        <p class="sec-desc reveal">
+          این پروژه به‌صورت مداوم در حال تکامل است و بر قابلیت استفاده، طراحی و بهبود پیوته تمرکز دارد.
+        </p>
+        <blockquote class="reveal mt-4 p-4 rounded-4"
+          style="border:1px solid var(--border);background:var(--surface);
+                 border-inline-start:4px solid var(--violet);color:#C4B5FD;
+                 font-size:1.02rem;line-height:2;margin:0">
+          «موسیقی چیزی نیست که فقط می‌شنوی؛ چیزی است که تجربه‌اش می‌کنی.»
+          <footer class="text-secondary mt-2" style="font-size:.83rem">— Jahan Music</footer>
+        </blockquote>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-ui-checks-grid"></i></div>
+              <h5>رابط Miuix / HyperOS</h5>
+              <p>ناوبری پایینی و گذرهای صفحه مدل‌برداری‌شده از زبان بصری HyperOS، با سطوح شیشه‌ای و توکن‌های تم دقیق.</p>
+            </div>
+          </div>
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-phone"></i></div>
+              <h5>واکنش‌گرا برای موبایل و تبلت</h5>
+              <p>چیدمان تطبیقی با Window Size Class برای هر نمایشگری، از گوشی‌های کوچک تا تبلت‌های بزرگ.</p>
+            </div>
+          </div>
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-soundwave"></i></div>
+              <h5>پخش واقعی با Media3</h5>
+              <p>موتور پخش ExoPlayer همراه با MediaSession، پشتیبانی از اکولایزر، باس و مجازی‌ساز صدا.</p>
+            </div>
+          </div>
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-gear"></i></div>
+              <h5>کاملاً فارسی و راست‌چین</h5>
+              <p>تمامی گفتگوها، تایمر خواب، جزئیات آهنگ و منوها به زبان فارسی و با چیدمان RTL کامل.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FEATURES ══════════ -->
+<section id="features" style="background:linear-gradient(180deg,transparent,rgba(139,92,246,.05),transparent)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sec-tag reveal"><i class="bi bi-lightning-charge"></i>امکانات کلیدی</span>
+      <h2 class="sec-title reveal">همه‌چیز برای یک تجربهٔ کامل</h2>
+      <p class="sec-desc mx-auto text-center reveal">
+        از پخش تا مدیریت کتابخانه؛ هر آنچه برای لذت بردن از موسیقی لازم است، در یک اپلیکیشن.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass">
+          <div class="icon-box"><i class="bi bi-play-circle"></i></div>
+          <h5>پخش موسیقی</h5>
+          <p>پخش روان فایل‌های صوتی دستگاه با کنترل کامل، حالت‌های پخش متنوع و بازیابی آخرین آهنگ پس از باز شدن دوبارهٔ اپ.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass">
+          <div class="icon-box"><i class="bi bi-search"></i></div>
+          <h5>جستجوی سریع</h5>
+          <p>جستجوی آنی در میان همهٔ آهنگ‌ها با رابطی ساده و منظم، دسترسی سریع به همه آهنگ‌ها، آلبوم‌ها و پلی‌لیست‌ها.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass">
+          <div class="icon-box"><i class="bi bi-equalizer"></i></div>
+          <h5>اکولایزر حرفه‌ای</h5>
+          <p>کنترل باس و مجازی‌ساز با ناب‌های لمسی ImageStripKnob، به‌همراه اکولایزر سیستمی برای تنظیم دقیق صدا.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass">
+          <div class="icon-box"><i class="bi bi-clock-history"></i></div>
+          <h5>تایمر خواب</h5>
+          <p>با شروع یا لغو تأییدشده، پخش موسیقی به‌صورت خودکار در زمان تعیین‌شده متوقف می‌شود؛ ایده‌ال برای قبل از خواب.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass">
+          <div class="icon-box"><i class="bi bi-kanban"></i></div>
+          <h5>کنترل‌های صفحهٔ پخش</h5>
+          <p>منوی ⋮ با پنج عملکرد راست‌چین: اکولایزر، اشتراک‌گذاری، جزئیات، تایمر خواب و حذف — همراه با کنترل سرعت پخش.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass">
+          <div class="icon-box"><i class="bi bi-bell"></i></div>
+          <h5>ویجت و نوتیفیکیشن</h5>
+          <p>ویجت موسیقی صفحهٔ خانه و نوتیفیکیشن پخش با کنترل‌های کامل، برای دسترسی سریع بدون باز کردن اپ.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ EFFECTS ══════════ -->
+<section id="effects">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sec-tag reveal"><i class="bi bi-stars"></i>ویژگی نسخهٔ ۱.۲.۷</span>
+      <h2 class="sec-title reveal">هفت افکت پخش زندهٔ سینمایی</h2>
+      <p class="sec-desc mx-auto text-center reveal">
+        افکت‌ها با Jetpack Compose Canvas رسم می‌شوند — بدون هیچ کتابخانهٔ اجرایی اضافه.
+        انتخاب هر افکت با پیش‌نمایش زنده و مقیاس واقعی انجام می‌شود؛ همان چیزی که روی صفحهٔ پخش می‌بینید.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual"><div class="fx-orb"></div></div>
+          <div class="fx-body">
+            <h5>Fantasy Planet<span class="fx-tag">ست B</span></h5>
+            <p>سیاره‌ای خیالی که با ضرب آهنگ در فضا شناور می‌شود.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual">
+            <div class="fx-bars">
+              <i style="animation-delay:0s"></i><i style="animation-delay:.15s"></i>
+              <i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i>
+              <i style="animation-delay:.6s"></i><i style="animation-delay:.75s"></i>
+              <i style="animation-delay:.9s"></i>
+            </div>
+          </div>
+          <div class="fx-body">
+            <h5>Beat Melody<span class="fx-tag">ست B</span></h5>
+            <p>میله‌های ریتمیک که ملودی را در لحظه ترسیم می‌کنند.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual">
+            <div class="fx-orb" style="animation-duration:9s;border-radius:42% 58% 55% 45%/50% 45% 55% 50%"></div>
+          </div>
+          <div class="fx-body">
+            <h5>Psychedelic Waves<span class="fx-tag">ست B</span></h5>
+            <p>موج‌های رنگارنگ و روان که با صدا منبسط و منقبض می‌شوند.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual">
+            <div class="fx-orb" style="background:repeating-conic-gradient(from 0deg,#8B5CF6 0 4deg,transparent 4deg 9deg)"></div>
+          </div>
+          <div class="fx-body">
+            <h5>Music Ray<span class="fx-tag">۱۲۰ پرتو</span></h5>
+            <p>۱۲۰ پرتو مخروطی با پرچم محوشونده برای هر پرتو.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual">
+            <div class="fx-orb" style="background:radial-gradient(circle,#F472B6,#8B5CF6 60%,#312E81)"></div>
+          </div>
+          <div class="fx-body">
+            <h5>Explosive Particles<span class="fx-tag">انفجاری</span></h5>
+            <p>حلقهٔ ذرات، خار‌های درونی و حلقهٔ صوتی Catmull-Rom.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual">
+            <div class="fx-bars">
+              <i style="animation-delay:.1s;height:30px"></i><i style="animation-delay:.35s;height:44px"></i>
+              <i style="animation-delay:.6s;height:22px"></i><i style="animation-delay:.85s;height:52px"></i>
+              <i style="animation-delay:.2s;height:36px"></i>
+            </div>
+          </div>
+          <div class="fx-body">
+            <h5>Dynamic Scale<span class="fx-tag">۱۲۰ نوار</span></h5>
+            <p>۱۲۰ نوار گِرد «نفس‌کشیدن» که با شدت صدا مقیاس می‌شوند.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="fx-card">
+          <div class="fx-visual">
+            <div class="fx-orb" style="background:conic-gradient(from 90deg,#22D3EE,#8B5CF6,#22D3EE);animation-duration:4s"></div>
+          </div>
+          <div class="fx-body">
+            <h5>Crystal Sonic<span class="fx-tag">۹۰ سطل</span></h5>
+            <p>دو حلقهٔ مشبک بلوری با پره‌ها و جرقه‌های درخشان.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass h-100 d-flex flex-column justify-content-center" style="text-align:center">
+          <div class="icon-box mx-auto"><i class="bi bi-phone-flip"></i></div>
+          <h5>انتخابگر تمام‌صفحه</h5>
+          <p>صفحه‌گردان قابل کشیدن با پیش‌نمایش زنده، کلید روشن/خاموش و دکمه‌های «اعمال» و «لغو».</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <div class="card-glass h-100 d-flex flex-column justify-content-center" style="text-align:center">
+          <div class="icon-box mx-auto"><i class="bi bi-save"></i></div>
+          <h5>ذخیرهٔ انتخاب</h5>
+          <p>افکت انتخابی بین اجراهای برنامه حفظ می‌شود و دیسک وینیل دیگر هرگز از چرخش نمی‌ایستد.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SCREENSHOTS ══════════ -->
+<section id="screenshots" style="background:linear-gradient(180deg,transparent,rgba(139,92,246,.05),transparent)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sec-tag reveal"><i class="bi bi-images"></i>گالری</span>
+      <h2 class="sec-title reveal">نگاهی به درون اپلیکیشن</h2>
+      <p class="sec-desc mx-auto text-center reveal">طراحی شیشه‌ای، گذرهای نرم و جزئیات بصری در هر صفحه.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/playback_screen.jpg" alt="صفحهٔ پخش"></div>
+          <div class="shot-cap">صفحهٔ پخش</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/home.jpg" alt="صفحهٔ خانه"></div>
+          <div class="shot-cap">صفحهٔ خانه</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/glassmorphism.jpg" alt="طراحی شیشه‌ای"></div>
+          <div class="shot-cap">سطحوح شیشه‌ای</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/equalizer.jpg" alt="اکولایزر"></div>
+          <div class="shot-cap">اکولایزر</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/all_music.jpg" alt="همهٔ آهنگ‌ها"></div>
+          <div class="shot-cap">همهٔ آهنگ‌ها</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/img_access.jpg" alt="صفحهٔ دسترسی"></div>
+          <div class="shot-cap">درخواست دسترسی</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot"><img src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/notification_widget.jpg" alt="نوتیفیکیشن و ویجت"></div>
+          <div class="shot-cap">نوتیفیکیشن و ویجت</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="shot-holder">
+          <div class="shot" style="display:grid;place-items:center;height:100%;min-height:260px;
+               background:radial-gradient(circle at 50% 120%,rgba(139,92,246,.35),#0C0C12 70%)">
+            <div class="text-center px-3">
+              <i class="bi bi-vinyl" style="font-size:3rem;color:var(--violet-soft)"></i>
+              <div class="fw-bold mt-2">بیشتر ببینید</div>
+              <a href="https://github.com/M-JAHANARA/Jahan-Music" target="_blank" rel="noopener"
+                 class="btn btn-ghost btn-sm rounded-pill mt-2">GitHub</a>
+            </div>
+          </div>
+          <div class="shot-cap">منبع تصاویر</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TECH STACK ══════════ -->
+<section id="stack">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <span class="sec-tag reveal"><i class="bi bi-code-slash"></i>پشتهٔ فنی</span>
+        <h2 class="sec-title reveal">ساخته‌شده با ابزارهای مدرن</h2>
+        <p class="sec-desc reveal">
+          توسعه با <b style="color:#C4B5FD">Kotlin</b> و <b style="color:#C4B5FD">Jetpack Compose</b>،
+          ابزار ساخت <b style="color:#C4B5FD">Gradle 9.6</b> و یکپارچه‌سازی مداوم با
+          GitHub Actions؛ هر push به‌صورت خودکار ساخته می‌شود.
+        </p>
+        <div class="mt-4 reveal">
+          <span class="tech-pill"><i class="bi bi-filetype-kotlin"></i>Kotlin 2.4</span>
+          <span class="tech-pill"><i class="bi bi-layers"></i>Jetpack Compose</span>
+          <span class="tech-pill"><i class="bi bi-android"></i>Android Studio</span>
+          <span class="tech-pill"><i class="bi bi-play-btn"></i>Media3 / ExoPlayer</span>
+          <span class="tech-pill"><i class="bi bi-box"></i>Miuix 0.9.4</span>
+          <span class="tech-pill"><i class="bi bi-droplet"></i>Liquid Glass</span>
+          <span class="tech-pill"><i class="bi bi-filetype-json"></i>Lottie</span>
+          <span class="tech-pill"><i class="bi bi-image"></i>Coil</span>
+          <span class="tech-pill"><i class="bi bi-git"></i>Git / GitHub</span>
+          <span class="tech-pill"><i class="bi bi-hammer"></i>Gradle 9.6</span>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-kanban"></i></div>
+              <h5>Media3 / ExoPlayer 1.4.1</h5>
+              <p>پخش واقعی صدا روی دستگاه به‌همراه یکپارچگی کامل MediaSession برای کنترل از نوتیفیکیشن و ویجت.</p>
+            </div>
+          </div>
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-water"></i></div>
+              <h5>Liquid Glass واقعی</h5>
+              <p>شکست نور پس‌زمینه با AndroidLiquidGlass و liquidglass؛ سایه‌زنی روی اندروید ۱۳ و حالت جایگزین رنگی روی اندروید ۱۲.</p>
+            </div>
+          </div>
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-activity"></i></div>
+              <h5>Media3 و لود بی‌دردسر</h5>
+              <p>آهنگ‌های علاقه‌مندی و آلبوم‌ها با Coil به‌صورت ناهمزمان بارگذاری می‌شوند و Lottie انیمیشن‌های لودینگ را نرم می‌کند.</p>
+            </div>
+          </div>
+          <div class="col-md-6 reveal">
+            <div class="card-glass h-100">
+              <div class="icon-box"><i class="bi bi-shield-check"></i></div>
+              <h5>کیفیت و انتشار</h5>
+              <p>فعال‌سازی R8/ProGuard در بیلد release، پشتیبانی از Android 12+ (API 31) و ساخت نسخهٔ امضاشدهٔ APK.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CHANGELOG ══════════ -->
+<section id="changelog" style="background:linear-gradient(180deg,transparent,rgba(139,92,246,.05),transparent)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sec-tag reveal"><i class="bi bi-journal-text"></i>تاریخچهٔ انتشار</span>
+      <h2 class="sec-title reveal">از ۱.۲.۰ تا ۱.۲.۷</h2>
+      <p class="sec-desc mx-auto text-center reveal">
+        پیروی از Keep a Changelog و Semantic Versioning — هر تغییر از این پس دقیقاً ثبت می‌شود.
+      </p>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="timeline">
+
+          <div class="tl-item reveal">
+            <span class="tl-dot"></span>
+            <span class="tl-ver">v1.2.7</span><span class="tl-date">۱۲ دسامبر ۲۰۲۶ — The Animation Release</span>
+            <div class="tl-body">
+              <div class="tl-label l-add">+ افزوده‌ها</div>
+              <ul>
+                <li><strong>هفت افکت پخش</strong> با Jetpack Compose Canvas: Fantasy Planet، Beat Melody، Psychedelic Waves، Music Ray، Explosive Particles، Dynamic Scale و Crystal Sonic.</li>
+                <li><strong>انتخابگر تمام‌صفحه</strong> با پیش‌نمایش زنده، پیج قابل کشیدن و اعمال/لغو.</li>
+                <li>پیش‌نمایش کارت‌ها در مقیاس واقعی و ذخیرهٔ افکت انتخابی بین اجراها.</li>
+              </ul>
+              <div class="tl-label l-fix">✓ رفع اشکال</div>
+              <ul>
+                <li><strong>چرخش دیسک دیگر متوقف نمی‌شود</strong> و تا پایان آهنگ ادامه می‌یابد.</li>
+                <li>افکت‌ها به‌دور کل صفحهٔ پخش رسم می‌شوند، نه فقط دور آلبوم.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tl-item reveal">
+            <span class="tl-dot"></span>
+            <span class="tl-ver">v1.2.6</span><span class="tl-date">۱۰ دسامبر ۲۰۲۶</span>
+            <div class="tl-body">
+              <div class="tl-label l-add">+ افزوده‌ها</div>
+              <ul>
+                <li>منوی ⋮ با شیت پایینی پنج‌گانه: اکولایزر، اشتراک‌گذاری، جزئیات، تایمر خواب، حذف.</li>
+                <li>پنجره‌های فارسی جزئیات، تایمر خواب و حذف؛ کنترل سرعت با تأیید شروع/لغو.</li>
+                <li>بازیابی آخرین آهنگ پس از اجرای دوبارهٔ برنامه.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tl-item reveal">
+            <span class="tl-dot"></span>
+            <span class="tl-ver">v1.2.5</span><span class="tl-date">۱۰ دسامبر ۲۰۲۶</span>
+            <div class="tl-body">
+              <div class="tl-label l-chg">↺ تغییرات</div>
+              <ul>
+                <li>بازطراحی چیدمان صفحهٔ پخش، کنترل‌ها و نمایش کاور آهنگ.</li>
+                <li>اصلاح فاصله‌گذاری، تایپوگرافی و اندازهٔ کنترل‌ها.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tl-item reveal">
+            <span class="tl-dot"></span>
+            <span class="tl-ver">v1.2.0</span><span class="tl-date">۱۰ دسامبر ۲۰۲۶</span>
+            <div class="tl-body">
+              <div class="tl-label l-add">+ افزوده‌ها</div>
+              <ul>
+                <li><strong>ناوبری Miuix / HyperOS</strong> — نوار پایینی و گذرهای صفحه مدل‌برداری‌شده از HyperOS.</li>
+                <li>سطحوح شیشه‌ای و توکن‌های تم بازطراحی‌شده.</li>
+                <li>چیدمان واکنش‌گرا برای گوشی و تبلت.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="text-center mt-2 reveal">
+          <a href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CHANGELOG.md" target="_blank" rel="noopener"
+             class="btn btn-ghost rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i>مشاهدهٔ کامل CHANGELOG
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ROADMAP ══════════ -->
+<section id="roadmap">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <span class="sec-tag reveal"><i class="bi bi-map"></i>نقشهٔ راه</span>
+        <h2 class="sec-title reveal">پروژه در حال تکامل است</h2>
+        <p class="sec-desc reveal">
+          Jahan Music به‌صورت مداوم بهبود می‌یابد. ایده‌ها، پیشنهادها و گزارش باگ‌ها همیشه خوش‌آمدیدند.
+        </p>
+        <div class="d-flex gap-2 mt-4 flex-wrap reveal">
+          <a href="https://github.com/M-JAHANARA/Jahan-Music/issues" target="_blank" rel="noopener"
+             class="btn btn-grad rounded-pill px-4"><i class="bi bi-bug me-2"></i>ثبت Issue</a>
+          <a href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"
+             class="btn btn-ghost rounded-pill px-4"><i class="bi bi-people me-2"></i>مشارکت کنید</a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex flex-column gap-3">
+          <div class="road-item reveal"><i class="bi bi-square"></i>بهبود رابط کاربری</div>
+          <div class="road-item reveal"><i class="bi bi-square"></i>تقویت قابلیت‌های پخش موسیقی</div>
+          <div class="road-item reveal"><i class="bi bi-square"></i>بهبود مدیریت کتابخانهٔ موسیقی</div>
+          <div class="road-item reveal"><i class="bi bi-square"></i>افزودن قابلیت‌های پخش بیشتر</div>
+          <div class="road-item reveal"><i class="bi bi-square"></i>افزایش عملکرد اپلیکیشن</div>
+          <div class="road-item reveal"><i class="bi bi-square"></i>تکمیل تجربهٔ گوش دادن</div>
+          <div class="road-item reveal"><i class="bi bi-square"></i>گسترش مستندات پروژه</div>
+          <div class="road-item reveal" style="border-color:rgba(61,220,132,.4);background:rgba(61,220,132,.07)">
+            <i class="bi bi-check2-square" style="color:var(--green)"></i>
+            افکت‌های پخش و پیش‌نمایش موضوعات جدید — در دسترس
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DOCS ══════════ -->
+<section id="docs" style="background:linear-gradient(180deg,transparent,rgba(139,92,246,.05),transparent)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sec-tag reveal"><i class="bi bi-folder2-open"></i>مستندات پروژه</span>
+      <h2 class="sec-title reveal">همه‌چیز شفاف و حرفه‌ای</h2>
+      <p class="sec-desc mx-auto text-center reveal">
+        مجموعه کاملی از اسناد استاندارد که این پروژه را برای مشارکت‌کنندگان آماده نگه می‌دارد.
+      </p>
+    </div>
+
+    <div class="row g-3 mb-5">
+      <div class="col-md-6 col-lg-4 reveal">
+        <a class="doc-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">
+          <span><strong>CONTRIBUTING.md</strong><small>راه‌اندازی، ساختار پروژه، نام‌گذاری شاخه‌ها و گردش PR</small></span>
+          <i class="bi bi-box-arrow-up-left"></i>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <a class="doc-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">
+          <span><strong>CODE_OF_CONDUCT.md</strong><small>استانداردهای جامعه و نحوهٔ رسیدگی به گزارش‌ها</small></span>
+          <i class="bi bi-box-arrow-up-left"></i>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <a class="doc-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/SECURITY.md" target="_blank" rel="noopener">
+          <span><strong>SECURITY.md</strong><small>گزارش خصوصی آسیب‌پذیری‌ها</small></span>
+          <i class="bi bi-box-arrow-up-left"></i>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <a class="doc-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
+          <span><strong>CHANGELOG.md</strong><small>تاریخچهٔ انتشار از ۱.۲.۰ تا ۱.۲.۷</small></span>
+          <i class="bi bi-box-arrow-up-left"></i>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <a class="doc-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener">
+          <span><strong>ATTRIBUTION.md</strong><small>کتابخانه‌های شخص ثالث و اعتبارها</small></span>
+          <i class="bi bi-box-arrow-up-left"></i>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-4 reveal">
+        <a class="doc-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/NOTICE" target="_blank" rel="noopener">
+          <span><strong>NOTICE</strong><small>خلاصهٔ حق نشر و انتساب</small></span>
+          <i class="bi bi-box-arrow-up-left"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5 reveal">
+        <h3 style="font-weight:900">شروع سریع مشارکت</h3>
+        <p class="sec-desc">
+          هر push و pull request به‌صورت خودکار با GitHub Actions ساخته می‌شود؛
+          پس بلافاصله متوجه می‌شوید که تغییرتان کامپایل می‌شود یا نه.
+        </p>
+        <div class="d-flex gap-3 mt-3" style="font-size:.9rem;color:var(--muted)">
+          <span><i class="bi bi-git me-1" style="color:var(--violet-soft)"></i>git clone</span>
+          <span><i class="bi bi-hammer me-1" style="color:var(--violet-soft)"></i>gradlew assembleDebug</span>
+          <span><i class="bi bi-github me-1" style="color:var(--violet-soft)"></i>GitHub Actions CI</span>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal">
+        <div class="code-box">
+          <div class="code-head">
+            <span style="background:#FF5F57"></span><span style="background:#FEBC2E"></span><span style="background:#28C840"></span>
+            <span class="fn">terminal — bash</span>
+          </div>
+<pre><span class="cm"># ۱) دریافت مخزن</span>
+git clone <span class="st">https://github.com/M-JAHANARA/Jahan-Music.git</span>
+cd Jahan-Music
+
+<span class="cm"># ۲) ساخت نسخهٔ دیباگ</span>
+.\gradlew.bat assembleDebug     <span class="cm"># Windows</span>
+./gradlew assembleDebug         <span class="cm"># macOS / Linux</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DEVELOPER ══════════ -->
+<section id="dev">
+  <div class="container">
+    <div class="col-lg-8 mx-auto">
+      <div class="dev-card reveal">
+        <img class="dev-avatar" src="https://github.com/M-JAHANARA.png" alt="M.JAHANARA">
+        <h3 class="fw-black mt-4 mb-1" style="font-weight:900;font-size:1.7rem;position:relative">M.JAHANARA</h3>
+        <p class="mb-1" style="color:var(--violet-soft);font-weight:700;position:relative">Software Developer</p>
+        <p class="mx-auto" style="color:var(--muted);max-width:520px;line-height:2;position:relative;font-size:.94rem">
+          سازنده و نگه‌دارندهٔ Jahan Music — پروژه‌ای مستقل و متن‌باز با لایسنس MIT،
+          با تمرکز بر طراحی، تجربهٔ کاربری و بهبود پیوسته.
+        </p>
+        <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap" style="position:relative">
+          <a href="https://github.com/M-JAHANARA" target="_blank" rel="noopener"
+             class="btn btn-grad rounded-pill px-4"><i class="bi bi-github me-2"></i>M-JAHANARA</a>
+          <a href="https://github.com/M-JAHANARA/Jahan-Music" target="_blank" rel="noopener"
+             class="btn btn-ghost rounded-pill px-4"><i class="bi bi-bookmark-star me-2"></i>Jahan-Music</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="pt-0">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <span style="font-size:2.6rem;display:block">🎵</span>
+      <h2 class="fw-black mt-2" style="font-weight:900;font-size:clamp(1.6rem,3.5vw,2.5rem)">
+        بگذار موسیقی حرف بزند.
+      </h2>
+      <p class="mx-auto" style="color:#C4B5FD;max-width:560px;line-height:2;position:relative">
+        اگر Jahan Music برایتان جذاب است، یک ستاره به مخزن بدهید
+        و نسخهٔ ۱.۲.۷ را همین حالا دریافت کنید.
+      </p>
+      <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap" style="position:relative">
+        <a href="https://github.com/M-JAHANARA/Jahan-Music/raw/main/JahanMusic_release%201.2.7.apk"
+           target="_blank" rel="noopener" class="btn btn-grad btn-lg px-5 rounded-pill">
+          <i class="bi bi-download me-2"></i>دانلود APK
+        </a>
+        <a href="https://github.com/M-JAHANARA/Jahan-Music/stargazers" target="_blank" rel="noopener"
+           class="btn btn-ghost btn-lg px-5 rounded-pill">
+          <i class="bi bi-star-fill me-2" style="color:#FACC15"></i>Star کنید
+        </a>
+      </div>
+      <div class="d-flex justify-content-center gap-4 mt-4 flex-wrap"
+           style="position:relative;color:var(--muted);font-size:.84rem">
+        <span><i class="bi bi-box-arrow-up-right me-1"></i>github.com/M-JAHANARA/Jahan-Music</span>
+        <span><i class="bi bi-patch-check me-1"></i>نسخهٔ ۱.۲.۷ — ۱۲ دسامبر ۲۰۲۶</span>
+        <span><i class="bi bi-heart me-1" style="color:#F43F5E"></i>ساخته‌شده با Kotlin</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img class="brand-mark" src="https://raw.githubusercontent.com/M-JAHANARA/Jahan-Music/main/app/src/main/res/drawable/logo_app.png" alt="Jahan Music">
+          <span class="brand-text">JAHAN <span>MUSIC</span></span>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;line-height:2;max-width:330px">
+          یک پخش‌کنندهٔ موسیقی اندروید با تمرکز بر سادگی، نظم و لذت شنیدن.
+          پروژه‌ای متن‌باز تحت لایسنس MIT.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <a class="social-btn" href="https://github.com/M-JAHANARA" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+          <a class="social-btn" href="https://github.com/M-JAHANARA/Jahan-Music" target="_blank" rel="noopener" aria-label="Repository"><i class="bi bi-box-seam"></i></a>
+          <a class="social-btn" href="https://github.com/M-JAHANARA/Jahan-Music/issues" target="_blank" rel="noopener" aria-label="Issues"><i class="bi bi-bug"></i></a>
+          <a class="social-btn" href="mailto:support@example.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2 offset-lg-2">
+        <div class="foot-title">پروژه</div>
+        <a class="foot-link" href="#features">امکانات</a>
+        <a class="foot-link" href="#effects">افکت‌ها</a>
+        <a class="foot-link" href="#screenshots">تصاویر</a>
+        <a class="foot-link" href="#changelog">تاریخچهٔ انتشار</a>
+        <a class="foot-link" href="#roadmap">نقشهٔ راه</a>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <div class="foot-title">منابع</div>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/README.md" target="_blank" rel="noopener">README</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener">ATTRIBUTION</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/LICENSE.txt" target="_blank" rel="noopener">لایسنس MIT</a>
+      </div>
+
+      <div class="col-lg-2">
+        <div class="foot-title">دانلود</div>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/raw/main/JahanMusic_release%201.2.7.apk" target="_blank" rel="noopener">نسخهٔ ۱.۲.۷</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/releases" target="_blank" rel="noopener">Releases</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/actions" target="_blank" rel="noopener">وضعیت ساخت</a>
+        <a class="foot-link" href="https://github.com/M-JAHANARA/Jahan-Music/issues" target="_blank" rel="noopener">گزارش باگ</a>
+      </div>
+    </div>
+
+    <div class="copy d-flex flex-wrap justify-content-between gap-2">
+      <span>© 2026 M.JAHANARA — Jahan Music. تمام حقوق محفوظ است (لایسنس MIT).</span>
+      <span>ساخته‌شده با <i class="bi bi-heart-fill" style="color:#F43F5E"></i> با Kotlin &amp; Jetpack Compose</span>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="بازگشت به بالا"><i class="bi bi-arrow-up"></i></button>
+
+<!-- Bootstrap 5.3 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ── Navbar scroll state ── */
+  const nav = document.getElementById('mainNav');
+  const toTop = document.getElementById('toTop');
+  const onScroll = () => {
+    const y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 40);
+    toTop.classList.toggle('show', y > 600);
+  };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  toTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  /* ── Reveal on scroll ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if(e.isIntersecting){
+        setTimeout(() => e.target.classList.add('visible'), (i % 6) * 70);
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:.12, rootMargin:'0px 0px -60px 0px'});
+  revealEls.forEach(el => io.observe(el));
+
+  /* ── Active nav link (scroll spy) ── */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks  = document.querySelectorAll('.navbar-nav .nav-link');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, {threshold:.35});
+  sections.forEach(s => spy.observe(s));
+
+  /* ── Close mobile menu on click ── */
+  document.querySelectorAll('#navMenu .nav-link').forEach(l => {
+    l.addEventListener('click', () => {
+      const menu = document.getElementById('navMenu');
+      if(menu.classList.contains('show')){
+        bootstrap.Collapse.getOrCreateInstance(menu).hide();
+      }
+    });
+  });
+
+  /* ── Typing effect ── */
+  const lines = [
+    'MORE THAN JUST A MUSIC PLAYER',
+    'A NEW WAY TO EXPERIENCE MUSIC',
+    'DESIGNED FOR MUSIC LOVERS',
+    'YOUR MUSIC. YOUR MOMENT.'
+  ];
+  const typed = document.getElementById('typed');
+  let li = 0, ci = 0, deleting = false;
+  function tick(){
+    const line = lines[li];
+    typed.textContent = deleting ? line.slice(0, --ci) : line.slice(0, ++ci);
+    let delay = deleting ? 34 : 62;
+    if(!deleting && ci === line.length){ delay = 1700; deleting = true; }
+    else if(deleting && ci === 0){ deleting = false; li = (li + 1) % lines.length; delay = 320; }
+    setTimeout(tick, delay);
+  }
+  tick();
+
+  /* ── Counters ── */
+  const counters = document.querySelectorAll('[data-count]');
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(!e.isIntersecting) return;
+      const el = e.target, target = +el.dataset.count;
+      let cur = 0;
+      const step = () => {
+        cur += Math.max(1, Math.ceil(target / 45));
+        if(cur >= target){ el.textContent = target; return; }
+        el.textContent = cur;
+        requestAnimationFrame(step);
+      };
+      step();
+      cio.unobserve(el);
+    });
+  }, {threshold:.6});
+  counters.forEach(c => cio.observe(c));
+
+  /* ── Card pointer glow ── */
+  document.querySelectorAll('.card-glass').forEach(card => {
+    card.addEventListener('pointermove', ev => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+
+  /* ── Screenshot tilt (desktop only) ── */
+  if(window.matchMedia('(min-width: 992px)').matches){
+    document.querySelectorAll('.shot').forEach(shot => {
+      shot.addEventListener('pointermove', ev => {
+        const r = shot.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width - .5;
+        const y = (ev.clientY - r.top) / r.height - .5;
+        shot.style.transform = `translateY(-8px) rotateX(${-y*8}deg) rotateY(${x*8}deg)`;
+      });
+      shot.addEventListener('pointerleave', () => { shot.style.transform = ''; });
+    });
+  }
+})();
+</script>
+</body>
+</html>

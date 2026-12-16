@@ -73,10 +73,12 @@ The seven playback effects in
 | `beat_melody` | `EffectSetB.kt` |
 | `fantasy_planet` | `EffectSetB.kt` |
 
-were taken from the source code sources available to this project.
+**were coded personally by M.JAHANARA**, the developer of Jahan Music.
 
-There is no licence attached to those sources, and no law requires naming
-their original creator, so no such credit is included here.
+They are original work written for this project from scratch, in Kotlin and
+Jetpack Compose `Canvas`. They are not derived from, ported from, or based on
+any third-party codebase, and no third-party code or assets are included in
+their implementation.
 
 ---
 

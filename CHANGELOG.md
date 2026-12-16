@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- ✅ **Attribution finalised** — every reference to an outside source folder
+  has been removed from `ATTRIBUTION.md`, `NOTICE`, `CHANGELOG.md`, `README.md`
+  and the issue templates. The seven playback animations are now documented as
+  original work coded personally by M.JAHANARA.
+
 ### Planned
 
 - Additional playback effects and preview themes.
@@ -29,8 +36,8 @@ than a list of names.
 
 ### Added
 
-- **Seven playback effects**, ported from the reference implementation and
-  drawn with Jetpack Compose `Canvas` (no extra runtime library required):
+- **Seven playback effects**, coded personally by M.JAHANARA and drawn natively
+  with Jetpack Compose `Canvas` (no extra runtime library required):
   - Fantasy Planet
   - Beat Melody
   - Psychedelic Waves

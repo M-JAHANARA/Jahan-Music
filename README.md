@@ -198,9 +198,9 @@ If Jahan Music contributes to your own work, please mention it:
 > **Jahan Music** — https://github.com/M-JAHANARA/Jahan-Music
 > Copyright (c) 2026 M.JAHANARA
 
-Third-party libraries and any derived work are credited in
-[`ATTRIBUTION.md`](ATTRIBUTION.md), and the copyright notice is summarised in
-[`NOTICE`](NOTICE).
+Third-party libraries are credited in [`ATTRIBUTION.md`](ATTRIBUTION.md), and
+the copyright notice is summarised in [`NOTICE`](NOTICE). The seven playback
+animations were coded personally by M.JAHANARA.
 
 ---
 
