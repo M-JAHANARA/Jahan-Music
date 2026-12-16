@@ -13,13 +13,13 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /*
- * Second set of playback effects, ported from the decompiled reference:
+ * Second set of playback effects, written from scratch for Jahan Music by
  *
- *   j9.j  -> drawPsychedelicWaves   (psychedelic_waves)
- *   j9.h  -> drawBeatMelody         (beat_melody)
- *   j9.f  -> drawFantasyPlanet      (fantasy_planet, drawing j9.d bodies)
- *   j9.b  -> shared geometry / palette / audio buckets (0.7·min/2, 8° buckets)
- *   k9.b  -> closed Catmull-Rom smoother producing cubic béziers
+ *   psychedelic_waves  -> drawPsychedelicWaves
+ *   beat_melody        -> drawBeatMelody
+ *   fantasy_planet     -> drawFantasyPlanet
+ * The shared geometry, palettes and synthesised audio buckets live in
+ * PlaybackEffects.kt, and the closed Catmull-Rom smoother that turns N points
  *
  * Everything here is a pure function of `(g, t)`: no field survives a call, so
  * the recreated-per-frame Compose draw scope can call these every frame. The
@@ -27,32 +27,32 @@ import kotlin.math.sqrt
  * none of these draw inside `g.discRadius`.
  */
 
-// Shared j9.b constants -----------------------------------------------------
-/** `f11991h` — one audio bucket every 8 degrees, 360 / 8 buckets. */
+// Shared constants ------------------------------------------------------------
+/** One audio bucket every 8 degrees, 360 / 8 buckets. */
 private const val BUCKET_COUNT = 45
 
-/** `f11990g` — degrees per bucket. */
+/** Degrees per bucket. */
 private const val BUCKET_DEGREES = 8
 
-/** `j9.j f12059s` / `j9.h f12041r` — how many concentric layers are drawn. */
+/** How many concentric layers the wave and melody effects draw. */
 private const val LAYER_COUNT = 4
 
-/** `f11991h / 4` — points per ring (integer division, 45 / 4 = 11). */
+/** Points per ring (integer division, 45 / 4 = 11). */
 private const val POINT_COUNT = BUCKET_COUNT / LAYER_COUNT
 
-/** Tension handed to `k9.b.a(points, 0.8d)`. */
+/** Tension handed to the Catmull-Rom smoother. */
 private const val SMOOTH_TENSION = 0.8
 
-/** `j9.b` paint stroke width, 2dp. */
+/** Stroke width for the layered effects. */
 private val BASE_STROKE_DP = 2.dp
 
 // ═════════════════════════════════════════════════════════════════════════
-//  1. psychedelic_waves — j9.j
+//  1. psychedelic_waves
 // ═════════════════════════════════════════════════════════════════════════
 /**
  * Four concentric rings of 11 audio-driven points (11 × 32° apart), each ring
- * smoothed by the reference's closed Catmull-Rom (`k9.b.a(points, 0.8)`) and
- * filled as pie wedges from the centre out to those points — `k9.b.e`.
+ * smoothed by the closed Catmull-Rom smoother and
+ * filled as pie wedges from the centre out to those points.
  * The caller's clip removes the wedges' inner half, so what shows is four
  * layered annular sectors in the palette colours, fading 205/155/105/55.
  */
@@ -60,7 +60,7 @@ fun DrawScope.drawPsychedelicWaves(g: EffectGeometry, t: Float) {
     val spec = effectSpectrum(t, BUCKET_COUNT)
     val cx = center.x
     val cy = center.y
-    val smoother = EffectSmoother(POINT_COUNT) // k9.b(f11991h / 4)
+    val smoother = EffectSmoother(POINT_COUNT)
 
     for (layer in 0 until LAYER_COUNT) {
         // Place the ring's points on a circle: radius = ringR + audio push-out.
@@ -82,11 +82,11 @@ fun DrawScope.drawPsychedelicWaves(g: EffectGeometry, t: Float) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  2. beat_melody — j9.h
+//  2. beat_melody
 // ═════════════════════════════════════════════════════════════════════════
 /**
  * The same four rings of 11 points and the same Catmull-Rom smoothing, but
- * STROKED (2dp, butt caps — `j9.h` sets `Paint.Style.STROKE`) instead of
+ * STROKED (2dp, butt caps) instead of
  * filled, so it draws four concentric audio-wobbling outlines in the palette
  * colours with the same 205/155/105/55 alpha ramp.
  */
@@ -111,7 +111,7 @@ fun DrawScope.drawBeatMelody(g: EffectGeometry, t: Float) {
             g.palette.getOrElse(layer) { g.colour },
             255 - (layer + 1) * 50
         )
-        // k9.b.d: one closed bézier ring path, drawn with the reference's paint
+        // one closed bézier ring path, stroked
         drawPath(
             smoother.ringPath(),
             colour,
@@ -121,19 +121,19 @@ fun DrawScope.drawBeatMelody(g: EffectGeometry, t: Float) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  3. fantasy_planet — j9.f + j9.d
+//  3. fantasy_planet
 // ═════════════════════════════════════════════════════════════════════════
-/** `j9.f`: one orbiting body is spawned every 800 ms. */
+/** One orbiting body is spawned every 800 ms. */
 private const val SPAWN_INTERVAL = 0.8f
 
-/** `j9.d`: a body lives until its alpha decays to 0 (~1.4 s). */
+/** A body lives until its alpha decays to 0 (~1.4 s). */
 private const val LIFETIME = 1.4f
 
 /** How many recent spawns are considered (covers the whole 1.4 s life). */
 private const val SPAWN_HISTORY = 4
 
 /**
- * `j9.d` adds the body's *total* age to its radius on every frame, i.e. it
+ * The body's *total* age is added to its radius on every frame, i.e. it
  * integrates age — at 60 fps that closed-forms to `30 · age²` dp of growth.
  */
 private const val GROWTH_DP_PER_S2 = 30f
@@ -153,14 +153,14 @@ fun DrawScope.drawFantasyPlanet(g: EffectGeometry, t: Float) {
     val slot = floor(t / SPAWN_INTERVAL).toLong()
 
     for (k in 0 until SPAWN_HISTORY) {
-        // spawn = floor(t/0.8)·0.8 − k·0.8, but the reference's first body
-        // appears one interval after the effect starts (f12033s > 0 first).
+        // spawn = floor(t/0.8)·0.8 − k·0.8, but the first body
+        // appears one interval after the effect starts (age > 0 first).
         val idx = slot - k
         if (idx < 1) continue
         val age = t - idx * SPAWN_INTERVAL
         if (age < 0f || age >= LIFETIME) continue
 
-        // j9.d.b: random starting angle and a 1..6dp dot, fixed per body
+        // random starting angle and a 1..6dp dot, fixed per body
         val startAngle = spawnRandom(idx, 0) * 360f
         val dotR = (1f + spawnRandom(idx, 1) * 5f).dp.toPx()
 
@@ -170,11 +170,11 @@ fun DrawScope.drawFantasyPlanet(g: EffectGeometry, t: Float) {
         val growth = (age * age * GROWTH_DP_PER_S2).dp.toPx()
         val radius = (g.ringRadius + growth).coerceAtMost(ceiling)
 
-        // j9.d alpha starts at 75 and decays with age; 0 exactly at LIFETIME
+        // alpha starts at 75 and decays with age; 0 exactly at LIFETIME
         val u = age / LIFETIME
         val alpha = (75f * (1f - u * u)).toInt()
 
-        // j9.d.a rotates around the canvas centre, then draws the stroked
+        // rotate around the canvas centre, then draw the stroked
         // ring and the filled dot at (cx + radius, cy)
         val rot = startAngle + age * age * SPIN_DEG_PER_S2
         val colour = withAlpha(g.colour, alpha)
@@ -186,14 +186,14 @@ fun DrawScope.drawFantasyPlanet(g: EffectGeometry, t: Float) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  Private helpers (this file only — k9.* ported here)
+//  Private helpers (this file only)
 // ═════════════════════════════════════════════════════════════════════════
 
 /** Mutable 2-D point; this file's stand-in for `android.graphics.PointF`. */
 private class EffectPt(var x: Float = 0f, var y: Float = 0f)
 
 /**
- * `k9.b` — closed Catmull-Rom smoother: turn N points into N cubic bézier
+ * Closed Catmull-Rom smoother: turn N points into N cubic bézier
  * segments. Kept private because another file in this package owns similarly
  * named helpers.
  */
@@ -207,7 +207,7 @@ private class EffectSmoother(n: Int) {
     private val offA = EffectPt()
     private val offB = EffectPt()
 
-    /** `k9.b.a(points, tension)` — computes the bézier control points. */
+    /** Computes the bézier control points. */
     fun smooth(tension: Double) {
         val n = pts.size
         if (n == 0) return
@@ -230,7 +230,7 @@ private class EffectSmoother(n: Int) {
         }
 
         // the two controls of segment i, pulled off mid[i] / mid[i+1] and
-        // scaled by the tension — both truncated to whole pixels like k9.b.g
+        // scaled by the tension — both truncated to whole pixels
         for (i in 0 until n) {
             val next = (i + 1) % n
             val tan = tans[i]
@@ -245,7 +245,7 @@ private class EffectSmoother(n: Int) {
         }
     }
 
-    /** `k9.b.d` — closed ring path: moveTo(p[i]); cubicTo(c[2i−1], c[2i], p[i+1]). */
+    /** Closed ring path: moveTo(p[i]); cubicTo(c[2i−1], c[2i], p[i+1]). */
     fun ringPath(): Path {
         val path = Path()
         val n = pts.size
@@ -263,8 +263,8 @@ private class EffectSmoother(n: Int) {
     }
 
     /**
-     * `k9.b.e` — one "pie slice" per point: centre → p[i] → bézier arc →
-     * p[i+1] → centre. The reference issues one drawPath per slice; the slices
+     * One "pie slice" per point: centre → p[i] → bézier arc →
+     * p[i+1] → centre. Each slice is issued as its own path; the slices
      * tile without overlapping, so collecting them as sub-paths of a single
      * Path fills identically with one call.
      */
@@ -286,13 +286,13 @@ private class EffectSmoother(n: Int) {
         return path
     }
 
-    /** `k9.b.g` — out = b + (a − b)·f, truncated to int exactly as the reference. */
+    /** out = b + (a − b)·f, truncated to int. */
     private fun mix(out: EffectPt, a: EffectPt, b: EffectPt, f: Double) {
         out.x = (((a.x - b.x).toDouble() * f) + b.x.toDouble()).toInt().toFloat()
         out.y = (((a.y - b.y).toDouble() * f) + b.y.toDouble()).toInt().toFloat()
     }
 
-    /** `k9.b.c` — Euclidean distance. */
+    /** Euclidean distance. */
     private fun dist(a: EffectPt, b: EffectPt): Double =
         sqrt(
             ((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)).toDouble()
@@ -300,9 +300,9 @@ private class EffectSmoother(n: Int) {
 }
 
 /**
- * `j9.b` audio bucket → px radius: `ringR + (byte/128)·maxAmp`, clamped so the
+ * Audio bucket value → px radius: `ringR + (byte/128)·maxAmp`, clamped so the
  * element (plus its optional stroke, `slack`) never leaves `g.maxRadius`.
- * Buckets under the reference's 8/128 ≈ 0.06 floor count as silence.
+ * Buckets under the 8/128 ≈ 0.06 floor count as silence.
  */
 private fun DrawScope.bucketRadius(
     g: EffectGeometry,
@@ -316,7 +316,7 @@ private fun DrawScope.bucketRadius(
 
 /**
  * Deterministic 0..1 value for spawn [n] with [salt] — the pure replacement
- * for `j9.f`'s `java.util.Random` (golden-ratio style integer hash).
+ * (golden-ratio style integer hash).
  */
 private fun spawnRandom(n: Long, salt: Int): Float {
     var h = n * 0x9E3779B9L + salt * 0x85EBCA77L

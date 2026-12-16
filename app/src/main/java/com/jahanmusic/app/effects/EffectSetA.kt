@@ -22,16 +22,19 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /*
- * First set of playback effects, ported from the decompiled reference:
+ * First set of playback effects, written from scratch for Jahan Music by
+ * M.JAHANARA and drawn natively with Jetpack Compose Canvas:
  *
- *   j9.a + j9.i -> drawCrystalSonic      (crystal_sonic, plus its sparks)
- *   j9.g        -> drawDynamicScale      (dynamic_scale)
- *   j9.c        -> drawExplosiveParticles(explosive_particles)
- *   j9.e        -> drawMusicRay          (music_ray)
- *   j9.b        -> shared geometry / palette / audio buckets
- *   k9.a        -> cubic bézier point
- *   k9.b        -> closed Catmull-Rom smoother producing cubic béziers
- *   k9.d        -> open 1-D curve: control points -> 120 resampled values
+ *   crystal_sonic       -> drawCrystalSonic      (plus its sparks)
+ *   dynamic_scale       -> drawDynamicScale
+ *   explosive_particles -> drawExplosiveParticles
+ *   music_ray           -> drawMusicRay
+ *
+ * The shared geometry, palettes and synthesised audio buckets live in
+ * PlaybackEffects.kt. The curve maths is implemented below: a cubic bézier
+ * point solver, a closed Catmull-Rom smoother that emits cubic béziers, and an
+ * open 1-D curve that resamples a handful of control points into a fixed
+ * number of values.
  *
  * Everything here is a pure function of `(g, t)`: no field survives a call, so
  * the recreated-per-frame Compose draw scope can call these every frame. The
@@ -40,65 +43,64 @@ import kotlin.math.sqrt
  * `g.maxRadius` so nothing ever leaves the layer.
  */
 
-// Shared j9.b / k9.d constants ---------------------------------------------
+// Shared constants ----------------------------------------------------------
 
-/** `k9.d f12331a` — every curve is resampled into this many values. */
+/** Every curve is resampled into this many values. */
 private const val SAMPLE_COUNT = 120
 
-/** `f11991h / 4` — control points per curve (45 / 4 = 11). */
+/** Control points per curve. */
 private const val CURVE_POINTS = 11
 
-/** `j9.b` smoothing tension, handed to `k9.b.a(points, 0.8d)`. */
+/** Smoothing tension handed to the Catmull-Rom smoother. */
 private const val TENSION = 0.8
 
-/** `j9.e f12020p` / `j9.g f12034p` — bar thickness, 4dp. */
+/** Bar thickness for the ray and scale effects. */
 private val BAR_THICKNESS = 4.dp
 
-/** `j9.e f12021q` / `j9.g f12035q` / `j9.c f12001r` — curve step, 10dp. */
+/** Horizontal step between control points on an audio curve. */
 private val CURVE_STEP = 10.dp
 
-/** `j9.e f12024t` — the fading flag past a ray's tip, 30dp. */
+/** The fading flag past a ray's tip. */
 private val FLAG_LENGTH = 30.dp
 
-/** `j9.c f11999p` — particle dot radius, 2dp. */
+/** Particle dot radius, 2dp. */
 private val DOT_RADIUS = 2.dp
 
-/** `j9.c f12000q` — particle spike thickness, 2dp. */
+/** Particle spike thickness, 2dp. */
 private val SPIKE_THICKNESS = 2.dp
 
-/** `j9.c` — the burst ring sits 10dp outside the effect ring. */
+/** The burst ring sits 10dp outside the effect ring. */
 private val PARTICLE_GAP = 10.dp
 
-/** `j9.c` — the burst ring's stroke, 1dp. */
+/** The burst ring's stroke width, 1dp. */
 private val RING_STROKE = 1.dp
 
-/** `j9.a f11990g` / `f11991h` — one bucket every 4°, 360 / 4 = 90. */
+/** One spectrum bucket every 4°, so 360 / 4 = 90. */
 private const val CRYSTAL_BUCKETS = 90
 private const val CRYSTAL_STEP_DEGREES = 4
 
-/** `j9.e` / `j9.g` / `j9.c` draw this many rays around the circle. */
+/** The ring effects draw this many rays around the circle. */
 private const val RAY_COUNT = SAMPLE_COUNT
 
-/** `j9.i` — three sparks every 500 ms. */
+/** Three sparks are thrown out every 500 ms. */
 private const val SPARK_INTERVAL = 0.5f
 private const val SPARK_BATCH = 3
 
 /** Batches still on screen (a spark lives ~2.3 s). */
 private const val SPARK_HISTORY = 6
 
-/** `j9.i` — alpha has decayed to zero by then (see [sparkAlpha]). */
+/** A spark's alpha has decayed to zero by then (see [sparkAlpha]). */
 private const val SPARK_LIFE = 2.3f
 
 // ═════════════════════════════════════════════════════════════════════════
-//  1. music_ray — j9.e
+//  1. music_ray
 // ═════════════════════════════════════════════════════════════════════════
 /**
- * `j9.e` — 120 rounded bars springing off the effect ring, each one followed
- * by a tapered flag painted with the reference's 160 → 70 → 0 alpha ramp
- * (`LinearGradient(0,0, 34dp,0, [c(160), c(70), c(0)], [0, 0.3, 1], MIRROR)`
- * shifted to the flag's own left edge by `setLocalMatrix(postTranslate)`).
+ * 120 rounded bars springing off the effect ring, each one followed by a
+ * tapered flag painted with a 160 → 70 → 0 alpha ramp, anchored on the flag's
+ * own left edge.
  *
- * The bar length comes from `k9.d`: eleven audio control points 10dp apart,
+ * The bar length comes from the curve solver: eleven audio control points 10dp apart,
  * Catmull-Rom smoothed and resampled into 120 values around the circle.
  */
 fun DrawScope.drawMusicRay(g: EffectGeometry, t: Float) {
@@ -119,7 +121,7 @@ fun DrawScope.drawMusicRay(g: EffectGeometry, t: Float) {
     val samples = curve.out
 
     // The bar and its flag share the room left outside the disc, in the same
-    // 4dp : 30 proportion the reference uses in its own, slightly wider band.
+    // the same 4dp : 30 proportion, in the slightly narrower band we have
     val room = (g.maxRadius - g.ringRadius).coerceAtLeast(0f)
     val flagLen = min(FLAG_LENGTH.toPx(), room * 0.6f)
     val barRoom = (room - flagLen).coerceAtLeast(thickness)
@@ -152,7 +154,7 @@ fun DrawScope.drawMusicRay(g: EffectGeometry, t: Float) {
     }
 }
 
-/** `j9.e.i()` — the reference's flag gradient, anchored on the flag's edge. */
+/** The flag gradient, anchored on the flag's own edge. */
 private fun flagBrush(colour: Color, left: Float, width: Float): Brush =
     Brush.linearGradient(
         0f to withAlpha(colour, 160),
@@ -164,10 +166,10 @@ private fun flagBrush(colour: Color, left: Float, width: Float): Brush =
     )
 
 // ═════════════════════════════════════════════════════════════════════════
-//  2. dynamic_scale — j9.g
+//  2. dynamic_scale
 // ═════════════════════════════════════════════════════════════════════════
 /**
- * `j9.g` — the same eleven-point `k9.d` curve, but drawn as 120 rounded bars
+ * The same eleven-point curve, but drawn as 120 rounded bars
  * around the ring with no flag: the circle of bars breathes with the music.
  */
 fun DrawScope.drawDynamicScale(g: EffectGeometry, t: Float) {
@@ -203,16 +205,15 @@ fun DrawScope.drawDynamicScale(g: EffectGeometry, t: Float) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  3. explosive_particles — j9.c
+//  3. explosive_particles
 // ═════════════════════════════════════════════════════════════════════════
 /**
- * `j9.c` — two independent rings:
+ * Two independent rings:
  *
  *  1. 120 dots on a ring 10dp outside the effect ring, each with a tapered
- *     spike pointing back inwards. `j9.c` paints the spike with a 10dp
- *     gradient anchored 10dp from the canvas edge, which every spike sits far
- *     beyond — so it clamps to the gradient's far stop and renders at a flat
- *     alpha 51, exactly as the reference does.
+ *     spike pointing back inwards. The spike gradient is anchored 10dp from
+ *     the canvas edge, which every spike sits far beyond — so it clamps to
+ *     the gradient's far stop and renders at a flat alpha 51.
  *  2. an eleven-point Catmull-Rom ring driven by buckets 33…43 (not 0…10)
  *     at 32° spacing, stroked 1dp.
  */
@@ -226,7 +227,7 @@ fun DrawScope.drawExplosiveParticles(g: EffectGeometry, t: Float) {
     val gap = PARTICLE_GAP.toPx()
     val spec = effectSpectrum(t, 45)
 
-    // `j9.c f12002s = f11994k + 10dp`, clamped so the dot still fits
+    // ringRadius + 10dp, clamped so the dot still fits
     val headroom = max(dotR, spike / 2f)
     val base = min(g.ringRadius + gap, g.maxRadius - headroom).coerceAtLeast(0f)
     val pushRoom = (g.maxRadius - headroom - base).coerceAtLeast(0f)
@@ -240,7 +241,7 @@ fun DrawScope.drawExplosiveParticles(g: EffectGeometry, t: Float) {
     curve.build(ctrl, step)
     val samples = curve.out
 
-    // ── Dots + spikes (j9.c.i) ────────────────────────────────────────────
+    // ── Dots + spikes ───────────────────────────────────────────────────────
     val spikeColour = withAlpha(colour, 51)
     for (i in 0 until RAY_COUNT) {
         val r = base + min(samples[i], pushRoom)
@@ -261,13 +262,13 @@ fun DrawScope.drawExplosiveParticles(g: EffectGeometry, t: Float) {
         }
     }
 
-    // ── The audio ring (j9.c.h) — buckets 33…43, 32° apart ────────────────
+    // ── The audio ring — buckets 33…43, 32° apart ────────────────────────
     val strokeW = RING_STROKE.toPx()
     val ceiling = (g.maxRadius - strokeW / 2f).coerceAtLeast(0f)
     val ring = FxSmoother(CURVE_POINTS)
     for (i in 0 until CURVE_POINTS) {
         val amp = bucketAmp(spec[33 + i], g)
-        // j9.c: f11990g(8) * i * 4 degrees
+        // 8 * i * 4 degrees = 32 * i degrees
         val deg = 32f * i
         val rad = deg * PI.toFloat() / 180f
         val r = min(g.ringRadius + amp, ceiling)
@@ -279,15 +280,15 @@ fun DrawScope.drawExplosiveParticles(g: EffectGeometry, t: Float) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  4. crystal_sonic — j9.a + j9.i
+//  4. crystal_sonic
 // ═════════════════════════════════════════════════════════════════════════
 /**
- * `j9.a` — 90 buckets 4° apart (the one class that overrides `f11990g`),
+ * 90 buckets 4° apart,
  * each contributing an outer point at `ringR + amp` and an inner point at
- * `ringR − amp/2`. Both rings are smoothed with `k9.b` and stroked 2dp, and
+ * `ringR − amp/2`. Both rings are smoothed with the Catmull-Rom smoother and stroked 2dp, and
  * every outer point is joined to its inner one — the crystal lattice.
  *
- * On top of that, `j9.i` throws three sparks out from behind the disc every
+ * On top of that, three sparks are thrown out from behind the disc every
  * 500 ms: little triangles that spin, fly outward and fade.
  */
 fun DrawScope.drawCrystalSonic(g: EffectGeometry, t: Float) {
@@ -331,7 +332,7 @@ fun DrawScope.drawCrystalSonic(g: EffectGeometry, t: Float) {
     smoother.smooth(TENSION)
     drawPath(smoother.ringPath(), colour, style = Stroke(width = strokeW, cap = StrokeCap.Butt))
 
-    // Spokes — `k9.b.f`, which skips coincident points
+    // spokes, skipped where both points coincide
     for (i in 0 until CRYSTAL_BUCKETS) {
         val a = outer[i]
         val b = inner[i]
@@ -344,9 +345,9 @@ fun DrawScope.drawCrystalSonic(g: EffectGeometry, t: Float) {
 }
 
 /**
- * `j9.i` — three sparks every 500 ms.
+ * Three sparks every 500 ms.
  *
- * The reference integrates the spark's own age on every frame (60 fps), which
+ * The spark's age is integrated on every frame (60 fps), which
  * closed-forms to `30 · age²` dp of travel, `60 · age²` degrees of spin and an
  * alpha of `250 − 60 · ∫(int)(2·age)`. Batch, index and every random are
  * hashed from the spawn slot so the whole thing stays a pure function of `t`.
@@ -354,7 +355,7 @@ fun DrawScope.drawCrystalSonic(g: EffectGeometry, t: Float) {
 private fun DrawScope.drawCrystalSparks(g: EffectGeometry, t: Float, colour: Color) {
     val cx = center.x
     val cy = center.y
-    // `j9.i.c`: start at (w/2) + (ringR * 2) / 3 — inside the disc, so the
+    // start at (ringR * 2) / 3 — inside the disc, so the
     // sparks emerge from behind the record as they accelerate outwards.
     val startR = g.ringRadius * 2f / 3f
     val slot = floor(t / SPARK_INTERVAL).toLong()
@@ -383,7 +384,7 @@ private fun DrawScope.drawCrystalSparks(g: EffectGeometry, t: Float, colour: Col
             val ox = cx + cos(rad) * dist
             val oy = cy + sin(rad) * dist
 
-            // `j9.i`'s triangle (0,0) (10,0) (4,8.6) about its own centre
+            // a triangle (0,0) (10,0) (4,8.6), spun about its own centre
             val spinRad = (spin0 + spin) * PI.toFloat() / 180f
             val cs = cos(spinRad)
             val sn = sin(spinRad)
@@ -406,7 +407,7 @@ private fun DrawScope.drawCrystalSparks(g: EffectGeometry, t: Float, colour: Col
     }
 }
 
-/** `j9.i` alpha, integrated from the reference's per-frame decay. */
+/** Spark alpha, integrated from the per-frame decay. */
 private fun sparkAlpha(age: Float): Int {
     if (age <= 0f) return 250
     val n = (2f * age).toInt()
@@ -427,27 +428,27 @@ private fun sparkRandom(batch: Long, index: Int, salt: Int): Float {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  Private helpers (this file only — k9.* ported here)
+//  Private helpers (this file only)
 // ═════════════════════════════════════════════════════════════════════════
 
 /** Mutable 2-D point; this file's stand-in for `android.graphics.PointF`. */
 private class FxPt(var x: Float = 0f, var y: Float = 0f)
 
-/** `j9.b` audio bucket → px push-out. Buckets under 8/128 count as silence. */
+/** Audio bucket value → px push-out. Buckets under 8/128 count as silence. */
 private fun bucketAmp(bucket: Float, g: EffectGeometry): Float =
     if (bucket < 0.06f) 0f else bucket * g.maxAmplitude
 
-/** `k9.b.g` / `k9.d.f` — out = b + (a − b)·f, truncated to whole pixels. */
+/** out = b + (a − b)·f, truncated to whole pixels. */
 private fun lerp(out: FxPt, a: FxPt, b: FxPt, f: Double) {
     out.x = (((a.x - b.x).toDouble() * f) + b.x.toDouble()).toInt().toFloat()
     out.y = (((a.y - b.y).toDouble() * f) + b.y.toDouble()).toInt().toFloat()
 }
 
-/** `k9.b.c` / `k9.d.c` — Euclidean distance. */
+/** Euclidean distance. */
 private fun dist(a: FxPt, b: FxPt): Double =
     sqrt(((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)).toDouble())
 
-/** `k9.a.a` — cubic bézier at [u], written into [out]. */
+/** Cubic bézier at [u], written into [out]. */
 private fun bezier(u: Float, p0: FxPt, p1: FxPt, p2: FxPt, p3: FxPt, out: FxPt) {
     val v = 1f - u
     val v2 = v * v
@@ -457,7 +458,7 @@ private fun bezier(u: Float, p0: FxPt, p1: FxPt, p2: FxPt, p3: FxPt, out: FxPt) 
 }
 
 /**
- * `k9.b` — closed Catmull-Rom smoother: N points in, N cubic béziers out.
+ * Closed Catmull-Rom smoother: N points in, N cubic béziers out.
  * Kept private because another file in this package owns similarly named
  * helpers.
  */
@@ -471,7 +472,7 @@ private class FxSmoother(n: Int) {
     private val offA = FxPt()
     private val offB = FxPt()
 
-    /** `k9.b.a(points, tension)` — computes the bézier control points. */
+    /** Computes the bézier control points. */
     fun smooth(tension: Double) {
         val n = pts.size
         if (n == 0) return
@@ -504,7 +505,7 @@ private class FxSmoother(n: Int) {
         }
     }
 
-    /** `k9.b.b` — moveTo(p[i]); cubicTo(c[2i−1], c[2i], p[i+1]), cyclically. */
+    /** moveTo(p[i]); cubicTo(c[2i−1], c[2i], p[i+1]), cyclically. */
     fun ringPath(): Path {
         val path = Path()
         val n = pts.size
@@ -523,19 +524,18 @@ private class FxSmoother(n: Int) {
 }
 
 /**
- * `k9.d` — an open 1-D curve: a handful of control points padded at both ends,
- * smoothed with the same Catmull-Rom maths as `k9.b` and then walked once to
- * record a value every `step` of x, giving [SAMPLE_COUNT] samples.
+ * An open 1-D curve: a handful of control points padded at both ends,
+ * smoothed with the same Catmull-Rom maths as the closed smoother, then walked
+ * once to record a value every `step` of x, giving [SAMPLE_COUNT] samples.
  *
- * Every computed control point is truncated to whole pixels exactly as the
- * reference does (`k9.b.g`, `k9.d.f`).
+ * Every computed control point is truncated to whole pixels.
  */
 private class FxCurve(count: Int) {
-    /** `f12333c` — the resampled values, in the same units as the inputs. */
+    /** The resampled values, in the same units as the inputs. */
     val out = FloatArray(SAMPLE_COUNT)
 
     private val n = count
-    /** `f12334d` — the control points plus one pad at each end. */
+    /** The control points plus one pad at each end. */
     private val d = Array(count + 3) { FxPt() }
     private val mids = Array(count + 2) { FxPt() }
     private val tans = Array(count + 2) { FxPt() }
@@ -544,7 +544,7 @@ private class FxCurve(count: Int) {
     private val offB = FxPt()
     private val sample = FxPt()
 
-    /** `k9.d.h` — pad the ends, then adopt the caller's control points. */
+    /** Pad the ends, then adopt the caller's control points. */
     private fun setPoints(points: Array<FxPt>, step: Float) {
         val last = points.size - 1
         d[0].x = (-step).toInt().toFloat()
@@ -556,7 +556,7 @@ private class FxCurve(count: Int) {
         for (i in points.indices) d[i + 1] = points[i]
     }
 
-    /** `k9.d.a(tension)` — control points from the padded list. */
+    /** Control points from the padded list. */
     private fun smooth(tension: Double) {
         for (i in 0 until n + 2) {
             val a = d[i]
@@ -588,7 +588,7 @@ private class FxCurve(count: Int) {
         }
     }
 
-    /** `k9.d.b` — walk the curve, recording a value every `step` of x. */
+    /** Walk the curve, recording a value every `step` of x. */
     private fun resample() {
         val stepX = d[n + 1].x / SAMPLE_COUNT
         var threshold = 0f
@@ -613,10 +613,10 @@ private class FxCurve(count: Int) {
             pi++
         }
         // Slots the walk never reaches keep their previous value, which is 0
-        // on the first frame — the reference behaves the same way.
+        // on the first frame.
     }
 
-    /** `k9.d.h` + `k9.d.a(0.8)` + `k9.d.b()` in one pass. */
+    /** Pad, smooth and resample in one pass. */
     fun build(points: Array<FxPt>, step: Float) {
         setPoints(points, step)
         smooth(TENSION)

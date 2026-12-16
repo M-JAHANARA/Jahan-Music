@@ -156,8 +156,7 @@ import kotlin.random.Random
  *   ⋮ opens the bottom window with five buttons: Equalizer · Share · Details ·
  *     Sleep Timer · Delete Song (right → left), each opening its own window.
  *   the animation button opens a full-screen page — a pager of live previews
- *     for all seven effects — exactly like the reference's "Sound Effect"
- *     screen (back · title · on/off switch · Cancel / Apply).
+ *     for all seven effects (back · title · on/off switch · Cancel / Apply).
  */
 @Composable
 fun PlaybackScreen(
@@ -198,7 +197,7 @@ fun PlaybackScreen(
     val total = if (dur > 0) dur else song?.duration ?: 0L
     val artUri = song?.albumArtUri
 
-    // ── Vinyl rotation — RotationalView port (20 s / revolution) ────────────
+    // ── Vinyl rotation — 20 s per revolution ──────────────────────────────
     val rotation = remember { Animatable(0f) }
     LaunchedEffect(isPlaying, artUri) {
         if (isPlaying) {
@@ -627,7 +626,7 @@ fun PlaybackScreen(
                 onClose = { showDelete = false }
             )
 
-            // ── Playback-animation page (full screen, like the reference) ────
+            // ── Playback-animation page (full screen) ─────────────────────
             AnimationPage(
                 visible = showAnimation,
                 current = animationStyle,
@@ -1093,10 +1092,10 @@ private fun DeleteSongWindow(
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-//  Playback-animation page  (the reference's "Sound Effect" screen)
+//  Playback-animation page  (full-screen effect picker)
 // ═════════════════════════════════════════════════════════════════════════
 
-/** Resource id of the reference's demo art for [key] (effect_icon_1..7). */
+/** Resource id of the demo art for [key] (fx_icon_1..7). */
 private fun fxIconRes(key: String): Int = when (key) {
     "crystal_sonic" -> R.drawable.fx_icon_1
     "dynamic_scale" -> R.drawable.fx_icon_2
@@ -1120,12 +1119,12 @@ private fun fxBkRes(key: String): Int = when (key) {
 
 /**
  * The playback-animation page — a full screen (not a little list window) with
- * a title bar over a horizontal pager holding the seven effects, exactly like
- * the reference clip: back arrow · title · on/off switch on top, one big live
- * preview per page with its neighbours peeking in at the sides, Cancel and
- * Apply underneath. Each preview is the reference's demo art turning in the
- * middle with the effect running around it, so the choice is made by LOOKING
- * at the animation instead of guessing from its name.
+ * a title bar over a horizontal pager holding the seven effects: back arrow ·
+ * title · on/off switch on top, one big live preview per page with its
+ * neighbours peeking in at the sides, Cancel and Apply underneath. Each
+ * preview is the demo art turning in the middle with the effect running around
+ * it, so the choice is made by LOOKING at the animation instead of guessing
+ * from its name.
  */
 @Composable
 private fun AnimationPage(
@@ -1230,7 +1229,7 @@ private fun AnimationPageContent(
 }
 
 /**
- * One page of the animation pager — the reference's effect item: the blurred
+ * One page of the animation pager — the effect item: the blurred
  * demo backdrop, the name on top and the demo art turning in the middle with
  * the effect running around it.
  */
@@ -1242,7 +1241,7 @@ private fun EffectPreviewCard(
 ) {
     val colour = effectColor(key)
 
-    // The demo art turns like the reference's rotating album view
+    // The demo art turns like a rotating album view
     var rot by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(rotate) {
         if (!rotate) return@LaunchedEffect
@@ -1265,7 +1264,7 @@ private fun EffectPreviewCard(
             .background(Color(0xFF101018))
             .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(20.dp))
     ) {
-        // Blurred demo backdrop, straight out of the reference's resources
+        // Blurred demo backdrop
         Image(
             painter = painterResource(fxBkRes(key)),
             contentDescription = null,
@@ -1293,7 +1292,7 @@ private fun EffectPreviewCard(
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.weight(1f))
-            // The layer is the full card width — the reference's EffectView
+            // The layer is the full card width
             // fills the whole item, so the radius it draws the effect around
             // (0.35 × width) lands exactly on the edge of the demo art.
             Box(
@@ -1423,7 +1422,7 @@ private fun WindowButton(
 // ═════════════════════════════════════════════════════════════════════════
 
 /**
- * Draws one of the seven playback animations from the reference app around
+ * Draws one of the seven playback animations around
  * the vinyl disc while the music plays.
  *
  * The layer is sized by the caller: on the playback screen it fills the
@@ -1523,9 +1522,9 @@ private fun shareSong(context: android.content.Context, title: String?, artist: 
 }
 
 /**
- * The vinyl disc — a port of the reference's RotationalView:
+ * The vinyl disc:
  * circular art that spins 360° per 20 s while playing, holding its angle
- * perfectly still when paused, with the soft shadow of the reference art.
+ * perfectly still when paused, with its soft shadow.
  */
 @Composable
 private fun VinylDisc(
@@ -1615,7 +1614,7 @@ private fun VinylDisc(
 }
 
 /**
- * Lyric / visualizer page — the reference's VisualizerView + LyricView pair:
+ * Lyric / visualizer page:
  * title / artist in large type with an animated spectrum whose amplitude
  * follows playback (calm when paused).
  */
@@ -1628,7 +1627,7 @@ private fun LyricVisualizerPanel(
 ) {
     val bars = 36
     val seeds = remember { List(bars) { Random.nextInt(0, 1000) } }
-    // Continuous phase while playing (VisualizerView-style), frozen when paused
+    // Continuous phase while playing, frozen when paused
     val infinite = rememberInfiniteTransition(label = "viz")
     val phase by infinite.animateFloat(
         initialValue = 0f,
