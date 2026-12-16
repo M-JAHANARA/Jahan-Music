@@ -1,5 +1,10 @@
 package com.jahanmusic.app.screens
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,15 +20,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jahanmusic.app.components.MiuixNavigationBar
 import com.jahanmusic.app.components.glassCard
+import com.jahanmusic.app.data.ThemePrefs
+import com.jahanmusic.app.data.UpdatePrefs
 import com.jahanmusic.app.ui.theme.*
+import com.jahanmusic.app.update.UpdateEvents
 
 /**
  * Settings rebuilt to match setting.png:
@@ -32,6 +43,12 @@ import com.jahanmusic.app.ui.theme.*
  *   (RTL) and title + subtitle to its left, in this order:
  *   appearance → language → default tab → rate → update → version
  * - the card list stops above the floating player/menu chrome.
+ *
+ * Three of those cards open a window built on the same chrome as the ⋮
+ * window on the playback screen: the default-tab picker, the feedback form
+ * and the update checker. The update card's icon spins while it checks, and
+ * a background check that finds a newer release can raise the update window
+ * from the notification (see [UpdateEvents]).
  */
 @Composable
 fun SettingsScreen(
@@ -42,7 +59,43 @@ fun SettingsScreen(
     onNavigateToAppearance: () -> Unit = {},
     showFooter: Boolean = true
 ) {
+    val context = LocalContext.current
     var selectedNavIndex by remember { mutableIntStateOf(3) }
+
+    // ── Window state ────────────────────────────────────────────────────
+    var showDefaultTab by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
+    var showUpdate by remember { mutableStateOf(false) }
+
+    // Chosen tab, kept here so the picker can show the current pick and the
+    // change is visible the moment it is made.
+    var defaultTab by remember { mutableIntStateOf(ThemePrefs.defaultTab(context)) }
+
+    // "App updated successfully" — survives the restart the install causes,
+    // and stays up until تأیید is pressed.
+    var successVersion by remember {
+        mutableStateOf(UpdatePrefs.pendingSuccess(context))
+    }
+
+    // The notification taps into Settings and opens the update window by
+    // itself; consume the flag as soon as this page is on screen.
+    val pendingOpen = UpdateEvents.pendingOpen.value
+    LaunchedEffect(pendingOpen) {
+        if (pendingOpen) {
+            UpdateEvents.pendingOpen.value = false
+            showUpdate = true
+        }
+    }
+
+    // The Updates row's icon spins for as long as its window is open.
+    val spinTransition = rememberInfiniteTransition(label = "syncSpin")
+    val spinAngle by spinTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
+        label = "spinAngle"
+    )
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(containerColor = Color.Transparent,
             contentColor = TextPrimary,
@@ -98,13 +151,90 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     SettingCard(Icons.Default.Palette, "تنظیمات ظاهری", "تغییر تم، رنگ‌ها و ظاهر برنامه", onClick = onNavigateToAppearance)
                     SettingCard(Icons.Default.Translate, "زبان", "انتخاب زبان برنامه")
-                    SettingCard(Icons.Default.GridView, "تب پیش‌فرض", "انتخاب تب مورد نظر در شروع برنامه")
-                    SettingCard(Icons.Default.Star, "امتیاز به برنامه", "با حمایت شما، بهتر میشویم")
-                    SettingCard(Icons.Default.Sync, "به روزرسانی", "بررسی و نصب نسخه جدید")
-                    SettingCard(Icons.Default.Info, "نسخه فعلی", "v1.2.7")
+                    SettingCard(
+                        Icons.Default.GridView, "تب پیش‌فرض",
+                        "انتخاب تب مورد نظر در شروع برنامه",
+                        onClick = { showDefaultTab = true }
+                    )
+                    SettingCard(
+                        Icons.Default.Star, "امتیاز به برنامه",
+                        "با حمایت شما، بهتر میشویم",
+                        onClick = { showFeedback = true }
+                    )
+                    SettingCard(
+                        Icons.Default.Sync, "به روزرسانی",
+                        "بررسی و نصب نسخه جدید",
+                        spinning = showUpdate,
+                        onClick = { showUpdate = true }
+                    )
+                    SettingCard(Icons.Default.Info, "نسخه فعلی", "v1.2.8")
                     Spacer(modifier = Modifier.height(12.dp))
                 }
             }
+        }
+
+        // ── The three windows ────────────────────────────────────────────
+        DefaultTabDialog(
+            visible = showDefaultTab,
+            currentTab = defaultTab,
+            onSelect = { tab ->
+                defaultTab = tab
+                ThemePrefs.setDefaultTab(context, tab)
+            },
+            onDismiss = { showDefaultTab = false }
+        )
+
+        FeedbackDialog(
+            visible = showFeedback,
+            onDismiss = { showFeedback = false }
+        )
+
+        UpdateDialog(
+            visible = showUpdate,
+            onDismiss = { showUpdate = false }
+        )
+
+        // Shown after an install, until the user presses تأیید.
+        UpdateSuccessDialog(
+            version = successVersion,
+            onConfirm = {
+                successVersion?.let { UpdatePrefs.confirmSuccess(context) }
+                successVersion = null
+            }
+        )
+    }
+}
+
+/**
+ * Settings → به‌روزرسانی, first launch after an install: one centred line
+ * and a confirm button in the accent's own shade.
+ */
+@Composable
+private fun UpdateSuccessDialog(version: String?, onConfirm: () -> Unit) {
+    SettingsWindow(visible = version != null, onDismiss = onConfirm) {
+        WindowHeader(title = "به‌روزرسانی برنامه", onClose = onConfirm)
+        Spacer(Modifier.height(WindowVGap))
+        Text(
+            text = "برنامه با موفقیت به‌روزرسانی شد.",
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = TextPrimary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (!version.isNullOrBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "نسخه $version",
+                fontSize = 13.sp,
+                color = AccentPurple,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        Spacer(Modifier.height(WindowVGap))
+        WindowPrimaryButton(text = "تأیید", background = AccentPurple.copy(alpha = 0.85f)) {
+            onConfirm()
         }
     }
 }
@@ -113,14 +243,29 @@ fun SettingsScreen(
  * One settings card from setting.png: glass card with a purple-gradient
  * rounded-square icon tile on the right (RTL first child), title + subtitle
  * right-aligned next to it.
+ *
+ * @param spinning keeps the icon turning — used by the Updates row while its
+ *                 update check is running.
  */
 @Composable
 private fun SettingCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    spinning: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
+    val rotation by rememberInfiniteTransition(label = "cardSpin").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = if (spinning) {
+            infiniteRepeatable(tween(900, easing = LinearEasing))
+        } else {
+            infiniteRepeatable(tween(0))
+        },
+        label = "cardRotation"
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -144,7 +289,14 @@ private fun SettingCard(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, title, tint = Color.White, modifier = Modifier.size(28.dp))
+            Icon(
+                icon,
+                title,
+                tint = Color.White,
+                modifier = Modifier
+                    .size(28.dp)
+                    .graphicsLayer { rotationZ = rotation }
+            )
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {

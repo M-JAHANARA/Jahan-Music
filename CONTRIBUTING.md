@@ -161,7 +161,7 @@ Typo fixes and one-line corrections do not need an issue — just open the PR.
 Use the [bug report template](https://github.com/M-JAHANARA/Jahan-Music/issues/new?template=bug_report.md)
 and include:
 
-- app version (Settings → نسخه فعلی), e.g. `1.2.7`
+- app version (Settings → نسخه فعلی), e.g. `1.2.8`
 - device model and Android version
 - steps to reproduce
 - what you expected vs. what happened

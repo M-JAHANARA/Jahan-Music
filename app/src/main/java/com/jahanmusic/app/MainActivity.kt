@@ -15,6 +15,7 @@ import androidx.navigation.compose.rememberNavController
 import com.jahanmusic.app.navigation.AppNavigation
 import com.jahanmusic.app.player.PlayerManager
 import com.jahanmusic.app.ui.theme.JahanMusicTheme
+import com.jahanmusic.app.update.UpdateEvents
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -24,6 +25,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Warm up ExoPlayer so first tap plays instantly
         try { PlayerManager.getOrCreate(this) } catch (_: Exception) {}
+        // "New version available" notification → land on Settings with the
+        // update window already raised (consumed by SettingsScreen).
+        if (intent?.getBooleanExtra(EXTRA_OPEN_UPDATE, false) == true) {
+            UpdateEvents.pendingOpen.value = true
+        }
         enableEdgeToEdge()
         setContent {
             JahanMusicTheme {
@@ -42,6 +48,11 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         // Don't release singleton here — Service/Widget may still need it
         super.onDestroy()
+    }
+
+    companion object {
+        /** Set by the update notification so the app opens on Settings. */
+        const val EXTRA_OPEN_UPDATE = "open_update"
     }
 }
 

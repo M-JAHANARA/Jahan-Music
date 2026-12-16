@@ -6,8 +6,8 @@ Security fixes are applied to the latest released version.
 
 | Version | Supported |
 |---|---|
-| 1.2.7 | ✅ Yes |
-| < 1.2.7 | ❌ No — please upgrade |
+| 1.2.8 | ✅ Yes |
+| < 1.2.8 | ❌ No — please upgrade |
 
 Only the most recent release receives patches. If you are running an older
 build, update before reporting an issue that may already be fixed.
@@ -42,7 +42,7 @@ before sending details.
 The more of this you can provide, the faster it can be fixed:
 
 - **Description** of the vulnerability and its impact
-- **Affected version** (Settings → نسخه فعلی, e.g. `1.2.7`)
+- **Affected version** (Settings → نسخه فعلی, e.g. `1.2.8`)
 - **Device and Android version**
 - **Steps to reproduce**, including a proof of concept if you have one
 - **Known mitigations** or suggested fixes, if any

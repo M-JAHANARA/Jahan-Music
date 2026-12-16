@@ -33,7 +33,7 @@
 <img src="https://img.shields.io/badge/LICENSE-MIT-8B5CF6?style=for-the-badge"/>
 </a>
 <a href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CHANGELOG.md">
-<img src="https://img.shields.io/badge/VERSION-1.2.7-2563EB?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/VERSION-1.2.8-2563EB?style=for-the-badge"/>
 </a>
 
 </div>
@@ -151,7 +151,7 @@ Your feedback can help shape the future of this project.
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, project structure, branch naming and the pull request workflow |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards and how reports are handled |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability **privately** |
-| [CHANGELOG.md](CHANGELOG.md) | Release history, from 1.2.0 to 1.2.7 |
+| [CHANGELOG.md](CHANGELOG.md) | Release history, from 1.2.0 to 1.2.8 |
 | [ATTRIBUTION.md](ATTRIBUTION.md) | Third-party libraries and credits |
 | [NOTICE](NOTICE) | Copyright and attribution summary |
 

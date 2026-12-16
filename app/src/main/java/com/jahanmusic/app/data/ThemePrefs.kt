@@ -23,6 +23,18 @@ object ThemePrefs {
     private const val KEY_BG = "bg_id"
     private const val KEY_ACCENT = "accent_index"
     private const val KEY_BLUR = "blur_level"
+    private const val KEY_DEFAULT_TAB = "default_tab"
+
+    /**
+     * Tab indices for the bottom navigation: 0 Home, 1 Songs, 2 Albums.
+     * [DEFAULT_TAB_HOME] is used until the user picks something else.
+     */
+    const val DEFAULT_TAB_HOME = 0
+    const val DEFAULT_TAB_SONGS = 1
+    const val DEFAULT_TAB_ALBUMS = 2
+
+    /** Human-readable, right-to-left labels for the default-tab picker. */
+    val defaultTabLabels = listOf("خانه", "آهنگ‌ها", "آلبوم‌ها")
 
     private fun sp(context: Context) =
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -70,6 +82,15 @@ object ThemePrefs {
 
     fun setBlurLevel(context: Context, level: Int) {
         sp(context).edit().putInt(KEY_BLUR, level.coerceIn(0, 100)).apply()
+    }
+
+    // ── Default tab (Settings → تب پیش‌فرض) ───────────────────────────────
+    fun defaultTab(context: Context): Int =
+        sp(context).getInt(KEY_DEFAULT_TAB, DEFAULT_TAB_HOME)
+            .coerceIn(DEFAULT_TAB_HOME, DEFAULT_TAB_ALBUMS)
+
+    fun setDefaultTab(context: Context, tab: Int) {
+        sp(context).edit().putInt(KEY_DEFAULT_TAB, tab.coerceIn(0, 2)).apply()
     }
 
     /**

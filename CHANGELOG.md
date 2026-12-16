@@ -14,17 +14,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Planned
+
+- Additional playback effects and preview themes.
+- Home-screen and library management improvements.
+
+---
+
+## [1.2.8] - 2026-12-16
+
+Three new Settings windows, built on the same window chrome as the ⋮ menu on
+the playback screen, plus a self-updating app.
+
+### Added
+
+- **Default tab picker** (Settings → تب پیش‌فرض) — a window listing خانه ·
+  آهنگ‌ها · آلبوم‌ها right-aligned, with the chosen tab tinted in the accent
+  and marked by a checkmark. The choice is stored and honoured on every
+  subsequent launch, so the app always opens where the user left it set.
+- **Feedback window** (Settings → امتیاز به برنامه) — a centred intro line, a
+  star table glowing in the chosen accent from the bottom up, a comment field
+  capped at 500 characters with an animated `0/500` counter, and one row of
+  subject chips (پیشنهاد · انتقاد · گزارش باگ · درخواست امکان · سایر). Submitting
+  opens the repository's issue form pre-filled with the subject, the star
+  rating and the comment; a failure to open it is reported inside the window.
+- **Update checker** (Settings → به روزرسانی) — the row's icon spins while it
+  queries the repository's Releases page. When a newer version exists the
+  window shows the version, its release notes in the same glowing table as the
+  star rating, and a **به‌روزرسانی** button that walks through download
+  progress → **نصب برنامه**, which stays in that state until the update is
+  actually installed — including across restarts.
+- **Background update check** — a throttled check runs at app start and posts a
+  notification when a newer release exists; tapping it opens Settings and
+  raises the update window directly.
+- **Install confirmation** — after an update is installed the next launch shows
+  *برنامه با موفقیت به‌روزرسانی شد* with a تأیید button.
+
+### Changed
+
+- The current-version row in Settings now reads **v1.2.8**.
+
 ### Documentation
 
 - ✅ **Attribution finalised** — every reference to an outside source folder
   has been removed from `ATTRIBUTION.md`, `NOTICE`, `CHANGELOG.md`, `README.md`
   and the issue templates. The seven playback animations are now documented as
   original work coded personally by M.JAHANARA.
-
-### Planned
-
-- Additional playback effects and preview themes.
-- Home-screen and library management improvements.
+- Source comments in `EffectSetA.kt`, `EffectSetB.kt`, `PlaybackEffects.kt` and
+  `PlaybackScreen.kt` were rewritten to describe the behaviour in their own
+  terms, with no reference to where the effect code originated.
 
 ---
 
@@ -120,7 +158,8 @@ First release of the redesigned interface.
 
 ---
 
-[Unreleased]: https://github.com/M-JAHANARA/Jahan-Music/compare/v1.2.7...HEAD
+[Unreleased]: https://github.com/M-JAHANARA/Jahan-Music/compare/v1.2.8...HEAD
+[1.2.8]: https://github.com/M-JAHANARA/Jahan-Music/compare/v1.2.7...v1.2.8
 [1.2.7]: https://github.com/M-JAHANARA/Jahan-Music/compare/v1.2.6...v1.2.7
 [1.2.6]: https://github.com/M-JAHANARA/Jahan-Music/compare/v1.2.5...v1.2.6
 [1.2.5]: https://github.com/M-JAHANARA/Jahan-Music/compare/v1.2.0...v1.2.5

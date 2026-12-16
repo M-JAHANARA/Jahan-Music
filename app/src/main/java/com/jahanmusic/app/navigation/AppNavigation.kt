@@ -1,13 +1,17 @@
 package com.jahanmusic.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.jahanmusic.app.data.ThemePrefs
 import com.jahanmusic.app.screens.*
+import com.jahanmusic.app.update.UpdateEvents
 import com.jahanmusic.app.viewmodel.MusicViewModel
 
 sealed class Screen(val route: String) {
@@ -31,13 +35,18 @@ sealed class Screen(val route: String) {
 @Composable
 fun AppNavigation(navController: NavHostController) {
     val musicVm: MusicViewModel = viewModel()
+    // Tab the app should open on — whatever was picked in Settings → تب پیش‌فرض,
+    // or Settings itself when a "new version" notification was tapped.
+    val appContext = LocalContext.current
+    val startTab = remember(appContext) { ThemePrefs.defaultTab(appContext) }
+    val landingTab = if (UpdateEvents.pendingOpen.value) 3 else startTab
     NavHost(navController = navController, startDestination = Screen.Loading.route) {
         // Loading is the FIRST page — nothing comes before it.
         composable(Screen.Loading.route) {
             LoadingScreen(onLoadingComplete = {
                 // Skip Access forever once permission was granted
                 if (musicVm.checkPermission()) {
-                    navController.navigate(Screen.Main.withTab(0)) {
+                    navController.navigate(Screen.Main.withTab(landingTab)) {
                         popUpTo(Screen.Loading.route) { inclusive = true }
                     }
                 } else {
@@ -51,7 +60,7 @@ fun AppNavigation(navController: NavHostController) {
             AccessScreen(
                 onAccessGranted = {
                     musicVm.onPermissionGranted()
-                    navController.navigate(Screen.Main.withTab(0)) {
+                    navController.navigate(Screen.Main.withTab(landingTab)) {
                         popUpTo(Screen.Access.route) { inclusive = true }
                     }
                 }

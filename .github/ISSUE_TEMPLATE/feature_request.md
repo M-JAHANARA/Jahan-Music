@@ -27,7 +27,7 @@ hugely helpful.
 
 ## Additional context
 
-- **App version:** 1.2.7
+- **App version:** 1.2.8
 - **Device / Android version:**
 
 ## Contribution

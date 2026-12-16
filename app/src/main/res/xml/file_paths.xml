@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only the cache directory is shared, and only for APK files, so the system
+  installer can read the downloaded update. Nothing else in the app's storage
+  is exposed.
+-->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

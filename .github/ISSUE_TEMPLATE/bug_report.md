@@ -13,7 +13,7 @@ A clear and concise description of what the bug is.
 ## Version
 
 <!-- Settings → نسخه فعلی -->
-- **App version:** 1.2.7
+- **App version:** 1.2.8
 - **Build:** `versionCode 16`
 
 ## Device
