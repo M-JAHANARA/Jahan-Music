@@ -12,8 +12,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,8 +33,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jahanmusic.app.components.MiuixSwipeableNav
 import com.jahanmusic.app.components.MusicControlBar
+import com.jahanmusic.app.data.ThemePrefs
+import com.jahanmusic.app.data.UpdatePrefs
 import com.jahanmusic.app.ui.theme.AppBackground
 import com.jahanmusic.app.ui.theme.DarkBackground
+import com.jahanmusic.app.update.UpdateEvents
 import com.jahanmusic.app.viewmodel.MusicViewModel
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -71,6 +76,32 @@ fun MainTabsScreen(
         pageCount = { 4 }
     )
     val scope = rememberCoroutineScope()
+
+    // ── Settings windows ───────────────────────────────────────────────
+    // Held here, not in SettingsScreen, because these overlays must be
+    // composed AFTER the floating glass chrome below — otherwise the nav bar
+    // draws on top of them and their buttons can't be tapped.
+    val tabContext = LocalContext.current
+    var showDefaultTab by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
+    var showUpdate by remember { mutableStateOf(false) }
+    var defaultTab by remember { mutableIntStateOf(ThemePrefs.defaultTab(tabContext)) }
+
+    // "App updated successfully" — survives the restart the install causes
+    // and stays up until تأیید is pressed.
+    var successVersion by remember {
+        mutableStateOf(UpdatePrefs.pendingSuccess(tabContext))
+    }
+
+    // The update notification sets this flag; raise the window here so it
+    // appears the moment the app lands on Settings.
+    val pendingOpen = UpdateEvents.pendingOpen.value
+    LaunchedEffect(pendingOpen) {
+        if (pendingOpen) {
+            UpdateEvents.pendingOpen.value = false
+            showUpdate = true
+        }
+    }
 
     // Real height of the floating chrome (mini player + glass menu), measured
     // at runtime so the Songs/Albums lists can stop EXACTLY 5dp above the
@@ -188,7 +219,12 @@ fun MainTabsScreen(
                             onNavigateToAllSongs = { goTo(1) },
                             onNavigateToAlbums = { goTo(2) },
                             onNavigateToAppearance = onNavigateToAppearance,
-                            showFooter = false
+                            showFooter = false,
+                            defaultTab = defaultTab,
+                            updateWindowOpen = showUpdate,
+                            onOpenDefaultTab = { showDefaultTab = true },
+                            onOpenFeedback = { showFeedback = true },
+                            onOpenUpdate = { showUpdate = true }
                         )
                         }
                     }
@@ -225,6 +261,41 @@ fun MainTabsScreen(
                         pagerState.currentPageOffsetFraction
                     } catch (_: Exception) { 0f },
                     onTabSelected = { goTo(it) }
+                )
+            }
+
+            // ── Settings windows, composed AFTER the chrome ──────────────
+            // The outer box is forced LTR so swiping works the same way on
+            // every device; the windows opt back into RTL, matching the page
+            // they were opened from.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                DefaultTabDialog(
+                    visible = showDefaultTab,
+                    currentTab = defaultTab,
+                    onSelect = { tab ->
+                        defaultTab = tab
+                        ThemePrefs.setDefaultTab(tabContext, tab)
+                    },
+                    onDismiss = { showDefaultTab = false }
+                )
+
+                FeedbackDialog(
+                    visible = showFeedback,
+                    onDismiss = { showFeedback = false }
+                )
+
+                UpdateDialog(
+                    visible = showUpdate,
+                    onDismiss = { showUpdate = false }
+                )
+
+                // Shown after an install, until the user presses تأیید.
+                UpdateSuccessDialog(
+                    version = successVersion,
+                    onConfirm = {
+                        successVersion?.let { UpdatePrefs.confirmSuccess(tabContext) }
+                        successVersion = null
+                    }
                 )
             }
         }

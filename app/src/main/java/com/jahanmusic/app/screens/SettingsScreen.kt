@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,10 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jahanmusic.app.components.MiuixNavigationBar
 import com.jahanmusic.app.components.glassCard
-import com.jahanmusic.app.data.ThemePrefs
-import com.jahanmusic.app.data.UpdatePrefs
 import com.jahanmusic.app.ui.theme.*
-import com.jahanmusic.app.update.UpdateEvents
 
 /**
  * Settings rebuilt to match setting.png:
@@ -57,44 +53,26 @@ fun SettingsScreen(
     onNavigateToAllSongs: () -> Unit = {},
     onNavigateToAlbums: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
-    showFooter: Boolean = true
+    showFooter: Boolean = true,
+    // ── Window state, owned by MainTabsScreen ──────────────────────────
+    // This page sits inside a HorizontalPager, and the floating glass nav
+    // bar is drawn AFTER that pager — so anything overlayed here would land
+    // underneath the chrome and its buttons would be unreachable. The three
+    // windows are therefore composed by MainTabsScreen, above the chrome,
+    // and this page only asks for them.
+    defaultTab: Int = 0,
+    updateWindowOpen: Boolean = false,
+    onOpenDefaultTab: () -> Unit = {},
+    onOpenFeedback: () -> Unit = {},
+    onOpenUpdate: () -> Unit = {}
 ) {
-    val context = LocalContext.current
     var selectedNavIndex by remember { mutableIntStateOf(3) }
 
-    // ── Window state ────────────────────────────────────────────────────
-    var showDefaultTab by remember { mutableStateOf(false) }
-    var showFeedback by remember { mutableStateOf(false) }
-    var showUpdate by remember { mutableStateOf(false) }
+    // The Updates row's icon spin itself lives in SettingCard, driven by
+    // [updateWindowOpen] — no animation is run here.
 
-    // Chosen tab, kept here so the picker can show the current pick and the
-    // change is visible the moment it is made.
-    var defaultTab by remember { mutableIntStateOf(ThemePrefs.defaultTab(context)) }
-
-    // "App updated successfully" — survives the restart the install causes,
-    // and stays up until تأیید is pressed.
-    var successVersion by remember {
-        mutableStateOf(UpdatePrefs.pendingSuccess(context))
-    }
-
-    // The notification taps into Settings and opens the update window by
-    // itself; consume the flag as soon as this page is on screen.
-    val pendingOpen = UpdateEvents.pendingOpen.value
-    LaunchedEffect(pendingOpen) {
-        if (pendingOpen) {
-            UpdateEvents.pendingOpen.value = false
-            showUpdate = true
-        }
-    }
-
-    // The Updates row's icon spins for as long as its window is open.
-    val spinTransition = rememberInfiniteTransition(label = "syncSpin")
-    val spinAngle by spinTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
-        label = "spinAngle"
-    )
+    val defaultTabLabel = listOf("خانه", "آهنگ‌ها", "آلبوم‌ها")
+        .getOrElse(defaultTab) { "خانه" }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(containerColor = Color.Transparent,
@@ -153,64 +131,37 @@ fun SettingsScreen(
                     SettingCard(Icons.Default.Translate, "زبان", "انتخاب زبان برنامه")
                     SettingCard(
                         Icons.Default.GridView, "تب پیش‌فرض",
-                        "انتخاب تب مورد نظر در شروع برنامه",
-                        onClick = { showDefaultTab = true }
+                        "شروع برنامه روی «$defaultTabLabel»",
+                        onClick = onOpenDefaultTab
                     )
                     SettingCard(
                         Icons.Default.Star, "امتیاز به برنامه",
                         "با حمایت شما، بهتر میشویم",
-                        onClick = { showFeedback = true }
+                        onClick = onOpenFeedback
                     )
                     SettingCard(
                         Icons.Default.Sync, "به روزرسانی",
                         "بررسی و نصب نسخه جدید",
-                        spinning = showUpdate,
-                        onClick = { showUpdate = true }
+                        spinning = updateWindowOpen,
+                        onClick = onOpenUpdate
                     )
                     SettingCard(Icons.Default.Info, "نسخه فعلی", "v1.2.8")
                     Spacer(modifier = Modifier.height(12.dp))
                 }
             }
         }
-
-        // ── The three windows ────────────────────────────────────────────
-        DefaultTabDialog(
-            visible = showDefaultTab,
-            currentTab = defaultTab,
-            onSelect = { tab ->
-                defaultTab = tab
-                ThemePrefs.setDefaultTab(context, tab)
-            },
-            onDismiss = { showDefaultTab = false }
-        )
-
-        FeedbackDialog(
-            visible = showFeedback,
-            onDismiss = { showFeedback = false }
-        )
-
-        UpdateDialog(
-            visible = showUpdate,
-            onDismiss = { showUpdate = false }
-        )
-
-        // Shown after an install, until the user presses تأیید.
-        UpdateSuccessDialog(
-            version = successVersion,
-            onConfirm = {
-                successVersion?.let { UpdatePrefs.confirmSuccess(context) }
-                successVersion = null
-            }
-        )
     }
 }
 
 /**
  * Settings → به‌روزرسانی, first launch after an install: one centred line
  * and a confirm button in the accent's own shade.
+ *
+ * Composed by MainTabsScreen (like the other three windows) so it draws
+ * above the floating chrome.
  */
 @Composable
-private fun UpdateSuccessDialog(version: String?, onConfirm: () -> Unit) {
+internal fun UpdateSuccessDialog(version: String?, onConfirm: () -> Unit) {
     SettingsWindow(visible = version != null, onDismiss = onConfirm) {
         WindowHeader(title = "به‌روزرسانی برنامه", onClose = onConfirm)
         Spacer(Modifier.height(WindowVGap))
@@ -219,7 +170,7 @@ private fun UpdateSuccessDialog(version: String?, onConfirm: () -> Unit) {
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = TextPrimary,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
         if (!version.isNullOrBlank()) {
@@ -228,7 +179,7 @@ private fun UpdateSuccessDialog(version: String?, onConfirm: () -> Unit) {
                 text = "نسخه $version",
                 fontSize = 13.sp,
                 color = AccentPurple,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
         }
