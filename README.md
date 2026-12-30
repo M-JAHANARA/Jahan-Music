@@ -29,11 +29,14 @@
 <a href="https://github.com/M-JAHANARA/Jahan-Music/actions/workflows/build.yml">
 <img src="https://img.shields.io/github/actions/workflow/status/M-JAHANARA/Jahan-Music/build.yml?branch=main&style=for-the-badge&label=BUILD&color=3DDC84"/>
 </a>
-<a href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/LICENSE">
+<a href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/LICENSE.txt">
 <img src="https://img.shields.io/badge/LICENSE-MIT-8B5CF6?style=for-the-badge"/>
 </a>
 <a href="https://github.com/M-JAHANARA/Jahan-Music/blob/main/CHANGELOG.md">
 <img src="https://img.shields.io/badge/VERSION-1.2.8-2563EB?style=for-the-badge"/>
+</a>
+<a href="https://github.com/M-JAHANARA/Jahan-Music/releases/latest">
+<img src="https://img.shields.io/badge/APK_SIZE-83.7%20MB-8B5CF6?style=for-the-badge&logo=android&logoColor=white"/>
 </a>
 
 </div>
@@ -83,6 +86,22 @@ More than just a playback application, Jahan Music is an evolving project with a
 ---
 
 ## 📥 Installation
+
+### 00. Download the release APK
+
+Grab the latest `.apk` from the
+[Releases page](https://github.com/M-JAHANARA/Jahan-Music/releases/latest) —
+no build required.
+
+| | |
+|:---|:---|
+| **Version** | `1.2.8` (`versionCode` 17) |
+| **APK size** | **83.7 MB** (87,759,277 bytes) |
+| **Package** | `com.jahanmusic.app` |
+
+<sub>The APK is intentionally **not** committed to this repository — it is
+distributed only through GitHub Releases, so this figure tracks the file
+attached to the latest release.</sub>
 
 ### 01. Clone the repository
 
