@@ -206,16 +206,24 @@ private fun SettingCard(
     spinning: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
-    val rotation by rememberInfiniteTransition(label = "cardSpin").animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = if (spinning) {
-            infiniteRepeatable(tween(900, easing = LinearEasing))
-        } else {
-            infiniteRepeatable(tween(0))
-        },
-        label = "cardRotation"
-    )
+    // Only the Updates row ever spins, and only while its window is open —
+    // every other card keeps a static icon. The animation is created inside
+    // the branch, so a resting card runs none at all.
+    //
+    // It must NOT be built as `infiniteRepeatable(tween(0))`: Compose rejects
+    // a zero-duration infinite animation outright with an
+    // IllegalArgumentException, which killed the app the moment this page
+    // was composed.
+    val rotation = if (spinning) {
+        rememberInfiniteTransition(label = "cardSpin").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
+            label = "cardRotation"
+        ).value
+    } else {
+        0f
+    }
 
     Row(
         modifier = Modifier

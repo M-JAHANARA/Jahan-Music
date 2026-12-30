@@ -1,5 +1,6 @@
 package com.jahanmusic.app.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -100,6 +101,26 @@ fun MainTabsScreen(
         if (pendingOpen) {
             UpdateEvents.pendingOpen.value = false
             showUpdate = true
+        }
+    }
+
+    // Back closes the topmost open window. Without this the press falls
+    // through to the NavHost, whose stack holds a single entry, so it is
+    // swallowed and the window stays up with no way out but the ✕ — which
+    // reads as "navigation is broken".
+    //
+    // It mirrors ✕ rather than confirming: a half-written comment or an
+    // unacknowledged update notice simply comes back next time. The default
+    // tab is the one exception — it saves the moment a row is tapped, so
+    // back keeps whatever was last picked.
+    BackHandler(
+        enabled = showUpdate || showFeedback || showDefaultTab || successVersion != null
+    ) {
+        when {
+            showUpdate -> showUpdate = false
+            showFeedback -> showFeedback = false
+            showDefaultTab -> showDefaultTab = false
+            successVersion != null -> successVersion = null
         }
     }
 
